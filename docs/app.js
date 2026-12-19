@@ -326,11 +326,63 @@ function renderDemoChart() {
   ctx.fillText('Now', padLeft + plotW - 18, padTop + plotH + 12);
 }
 
-// Live simulation tick
+// Live simulation tick & Community Download Stats loader
 initDemoGraphData();
+
+async function loadDownloadStats() {
+  const barsContainer = document.getElementById('download-history-bars');
+  const breakdownEl = document.getElementById('dl-breakdown-summary');
+  if (!barsContainer) return;
+
+  try {
+    const resp = await fetch('data/download-stats.json', { cache: 'no-cache' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    if (breakdownEl && data.breakdown) {
+      const { installer = 0, portable = 0, zip = 0 } = data.breakdown;
+      breakdownEl.textContent = `Setup .exe: ${installer.toLocaleString()} • Portable: ${portable.toLocaleString()} • Zip: ${zip.toLocaleString()}`;
+    }
+
+    const history = Array.isArray(data.dailyHistory) ? data.dailyHistory.slice(-14) : [];
+    barsContainer.replaceChildren();
+
+    if (history.length === 0) return;
+
+    const maxDelta = Math.max(1, ...history.map(item => Number(item.delta) || 0));
+
+    history.forEach(item => {
+      const col = document.createElement('div');
+      col.className = 'dl-bar-col';
+
+      const fill = document.createElement('div');
+      const val = Number(item.delta) || 0;
+      const pct = item.isBaseline ? 18 : Math.max(8, Math.round((val / maxDelta) * 100));
+      fill.className = item.isBaseline ? 'dl-bar-fill baseline' : 'dl-bar-fill';
+      fill.style.height = `${pct}%`;
+      fill.title = item.isBaseline
+        ? `${item.date}: Baseline (${Number(item.total).toLocaleString()} total downloads)`
+        : `${item.date}: +${val.toLocaleString()} downloads (${Number(item.total).toLocaleString()} total)`;
+
+      const label = document.createElement('span');
+      label.className = 'dl-bar-date';
+      label.textContent = String(item.date || '').slice(5); // MM-DD
+
+      col.appendChild(fill);
+      col.appendChild(label);
+      barsContainer.appendChild(col);
+    });
+  } catch {
+    if (breakdownEl) {
+      breakdownEl.textContent = 'Stats synced nightly from GitHub Releases';
+    }
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('load', () => {
     renderDemoChart();
+    loadDownloadStats();
     setInterval(() => {
       // Simulate live data flow
       if (demoDataWatts.length > 0) {

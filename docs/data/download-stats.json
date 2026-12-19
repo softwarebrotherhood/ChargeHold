@@ -1,0 +1,44 @@
+{
+    "repository":  "softwarebrotherhood/ChargeGate",
+    "updatedAt":  "2026-12-19T18:05:15Z",
+    "snapshotDate":  "2026-12-19",
+    "totalDownloads":  100,
+    "todayDownloads":  0,
+    "weeklyDownloads":  0,
+    "monthlyDownloads":  0,
+    "breakdown":  {
+                      "installer":  60,
+                      "portable":  16,
+                      "zip":  24
+                  },
+    "releases":  [
+                     {
+                         "tag":  "v1.4.0",
+                         "downloads":  95,
+                         "installer":  57,
+                         "portable":  15,
+                         "zip":  23
+                     },
+                     {
+                         "tag":  "v1.3.0",
+                         "downloads":  5,
+                         "installer":  3,
+                         "portable":  1,
+                         "zip":  1
+                     }
+                 ],
+    "dailyHistory":  [
+                         {
+                             "date":  "2026-12-18",
+                             "total":  100,
+                             "delta":  0,
+                             "isBaseline":  true
+                         },
+                         {
+                             "date":  "2026-12-19",
+                             "total":  100,
+                             "delta":  0,
+                             "isBaseline":  false
+                         }
+                     ]
+}

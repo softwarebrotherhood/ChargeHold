@@ -101,6 +101,11 @@
             <div class="stat-value">0%</div>
             <div class="stat-label">Telemetry / Ads</div>
           </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-value" id="hero-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->100<!-- /STATS:TOTAL_DOWNLOADS --></div>
+            <div class="stat-label">Total Downloads</div>
+          </div>
         </div>
       </div>
 
@@ -465,6 +470,44 @@
             <div class="code-block">
               <code>git clone https://github.com/softwarebrotherhood/ChargeGate.git<br>dotnet run --project src/ChargeGate.UI</code>
             </div>
+          </div>
+        </div>
+
+        <!-- Daily / Weekly GitHub Releases Download Statistics -->
+        <div class="download-stats-panel" id="download-stats">
+          <div class="download-stats-header">
+            <div class="download-stats-title">
+              <span>📊 Community Download Activity</span>
+            </div>
+            <span class="stats-sync-badge">Auto-updated daily at 23:55 UTC</span>
+          </div>
+
+          <div class="download-stats-grid">
+            <div class="dl-stat-card">
+              <div class="dl-stat-label">Today (Daily)</div>
+              <div class="dl-stat-value accent" id="stat-daily-downloads"><!-- STATS:DAILY_DOWNLOADS -->+0<!-- /STATS:DAILY_DOWNLOADS --></div>
+            </div>
+            <div class="dl-stat-card">
+              <div class="dl-stat-label">Last 7 Days (Weekly)</div>
+              <div class="dl-stat-value blue" id="stat-weekly-downloads"><!-- STATS:WEEKLY_DOWNLOADS -->+0<!-- /STATS:WEEKLY_DOWNLOADS --></div>
+            </div>
+            <div class="dl-stat-card">
+              <div class="dl-stat-label">All-Time Downloads</div>
+              <div class="dl-stat-value" id="stat-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->100<!-- /STATS:TOTAL_DOWNLOADS --></div>
+            </div>
+          </div>
+
+          <div class="dl-chart-section">
+            <div class="dl-chart-header">
+              <span>14-Day Daily Download Trend</span>
+              <span id="dl-breakdown-summary">Loading release breakdown...</span>
+            </div>
+            <div class="dl-bars-container" id="download-history-bars" aria-label="14-Day Daily Downloads Chart"></div>
+          </div>
+
+          <div class="download-stats-footer">
+            <span>Zero app telemetry — counted directly from GitHub Releases <code>download_count</code></span>
+            <span>Last sync: <strong id="stat-updated-at"><!-- STATS:UPDATED_AT -->2026-12-19 18:05 UTC<!-- /STATS:UPDATED_AT --></strong></span>
           </div>
         </div>
       </div>

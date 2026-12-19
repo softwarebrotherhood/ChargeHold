@@ -1114,6 +1114,157 @@ body {
   line-height: 1.6;
 }
 
+/* Download Statistics Panel */
+.download-stats-panel {
+  max-width: 820px;
+  margin: 2rem auto 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: left;
+}
+
+[data-theme="light"] .download-stats-panel {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.download-stats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.download-stats-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.stats-sync-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--accent-primary);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.download-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.dl-stat-card {
+  background: var(--mockup-card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  text-align: center;
+}
+
+.dl-stat-label {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.dl-stat-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.dl-stat-value.accent {
+  color: var(--accent-primary);
+}
+
+.dl-stat-value.blue {
+  color: #38bdf8;
+}
+
+.dl-chart-section {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+[data-theme="light"] .dl-chart-section {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.dl-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.7rem;
+}
+
+.dl-bars-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 76px;
+  padding-top: 8px;
+}
+
+.dl-bar-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.dl-bar-fill {
+  width: 100%;
+  max-width: 28px;
+  min-height: 4px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #10b981, #0078d4);
+  transition: height 0.35s ease, opacity 0.2s ease;
+}
+
+.dl-bar-fill.baseline {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+.dl-bar-date {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.download-stats-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.download-stats-footer code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
 /* Sponsor Callout */
 .sponsor-card {
   background: linear-gradient(135deg, rgba(255, 94, 91, 0.12) 0%, rgba(17, 24, 39, 0.85) 100%);
@@ -1244,7 +1395,7 @@ body {
     font-size: 2.4rem;
   }
 
-  .features-grid, .brands-grid, .download-methods {
+  .features-grid, .brands-grid, .download-methods, .download-stats-grid {
     grid-template-columns: 1fr;
   }
 
