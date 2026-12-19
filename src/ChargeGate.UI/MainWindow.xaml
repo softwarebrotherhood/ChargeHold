@@ -518,7 +518,7 @@
                            ToolTip="Support project development with Ko-fi donation">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Heart24" FontSize="14" Foreground="#FF5E5B" Margin="0,0,6,0" />
-                        <TextBlock Text="Ko-fi Sponsor" FontWeight="SemiBold" />
+                        <TextBlock Text="Donate" FontWeight="SemiBold" />
                     </StackPanel>
                 </ui:Button>
             </Grid>

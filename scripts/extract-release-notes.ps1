@@ -61,7 +61,7 @@ $notes
 ### Downloads & Verification
 - **Installer (.exe):** `ChargeGate-Setup-v$cleanVersion.exe` (Recommended)
 - **Standalone Portable:** `ChargeGate.exe` (Single-file, self-contained)
-- **Sponsor & Support:** [ko-fi.com/softwarebrotherhood](https://ko-fi.com/softwarebrotherhood)
+- **Donate & Support:** [ko-fi.com/softwarebrotherhood](https://ko-fi.com/softwarebrotherhood)
 "@
 
 if ($OutputPath) {
