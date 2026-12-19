@@ -53,14 +53,14 @@ if ($content -match $pattern) {
 
 # Add release metadata / summary header
 $finalNotes = @"
-## ChargeGate v$cleanVersion
+## ChargeHold v$cleanVersion
 
 $notes
 
 ---
 ### Downloads & Verification
-- **Installer (.exe):** `ChargeGate-Setup-v$cleanVersion.exe` (Recommended)
-- **Standalone Portable:** `ChargeGate.exe` (Single-file, self-contained)
+- **Installer (.exe):** `ChargeHold-Setup-v$cleanVersion.exe` (Recommended)
+- **Standalone Portable:** `ChargeHold.exe` (Single-file, self-contained)
 - **Donate & Support:** [ko-fi.com/softwarebrotherhood](https://ko-fi.com/softwarebrotherhood)
 "@
 

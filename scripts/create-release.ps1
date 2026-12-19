@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Prepares and automates a new release for ChargeGate.
+    Prepares and automates a new release for ChargeHold.
 .DESCRIPTION
     1. Identifies the target release version from CHANGELOG.md (or parameter).
     2. Extracts the adapted release notes for that specific version.
@@ -28,7 +28,7 @@ $rootDir = (Get-Item (Join-Path $scriptDir "..")).FullName
 Set-Location $rootDir
 
 Write-Host "=============================================" -ForegroundColor Cyan
-Write-Host "  ChargeGate - Automated Release Assistant   " -ForegroundColor Cyan
+Write-Host "  ChargeHold - Automated Release Assistant   " -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Cyan
 
 # 1. Determine Version

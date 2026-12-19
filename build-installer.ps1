@@ -2,7 +2,7 @@
 .SYNOPSIS
     Builds the standalone self-contained release and packages a Windows Setup installer (.exe).
 .DESCRIPTION
-    1. Publishes ChargeGate in Release mode (win-x64 self-contained).
+    1. Publishes ChargeHold in Release mode (win-x64 self-contained).
     2. Compiles a Windows Setup Installer (.exe) using Inno Setup.
     3. Outputs both the Setup Installer and Portable single-file binary into /dist.
 #>
@@ -16,7 +16,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $scriptDir
 
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host "  ChargeGate - Windows Installer Builder  " -ForegroundColor Cyan
+Write-Host "  ChargeHold - Windows Installer Builder  " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
 
 $distDir = Join-Path $scriptDir "dist"
@@ -31,7 +31,7 @@ New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
 
 # 1. Publish Self-Contained .NET 9 Single-File Application
 Write-Host "`n[1/3] Publishing Release (win-x64, self-contained)..." -ForegroundColor Yellow
-$projectPath = Join-Path $scriptDir "src\ChargeGate.UI\ChargeGate.UI.csproj"
+$projectPath = Join-Path $scriptDir "src\ChargeHold.UI\ChargeHold.UI.csproj"
 
 dotnet publish $projectPath `
     -c Release `
@@ -48,14 +48,14 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Copy portable binary
-$portableExe = Join-Path $portableDir "ChargeGate.exe"
+$portableExe = Join-Path $portableDir "ChargeHold.exe"
 try {
-    Copy-Item (Join-Path $publishDir "ChargeGate.UI.exe") -Destination $portableExe -Force
+    Copy-Item (Join-Path $publishDir "ChargeHold.UI.exe") -Destination $portableExe -Force
     Write-Host "  -> Portable executable created: $portableExe" -ForegroundColor Green
 } catch {
-    $portableExe = Join-Path $portableDir "ChargeGate-portable.exe"
+    $portableExe = Join-Path $portableDir "ChargeHold-portable.exe"
     try {
-        Copy-Item (Join-Path $publishDir "ChargeGate.UI.exe") -Destination $portableExe -Force
+        Copy-Item (Join-Path $publishDir "ChargeHold.UI.exe") -Destination $portableExe -Force
         Write-Host "  -> Portable executable created: $portableExe" -ForegroundColor Green
     } catch {
         Write-Warning "Could not copy portable exe (file in use by running process)."
@@ -84,7 +84,7 @@ Write-Host "  -> Found ISCC at: $isccPath" -ForegroundColor Green
 
 # 3. Compile Setup Installer
 Write-Host "`n[3/3] Compiling Setup Installer (.exe)..." -ForegroundColor Yellow
-$issScript = Join-Path $scriptDir "installer\ChargeGate.iss"
+$issScript = Join-Path $scriptDir "installer\ChargeHold.iss"
 
 & $isccPath $issScript
 
@@ -93,7 +93,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-$setupFiles = Get-ChildItem -Path $installerDir -Filter "ChargeGate-Setup-*.exe"
+$setupFiles = Get-ChildItem -Path $installerDir -Filter "ChargeHold-Setup-*.exe"
 if ($setupFiles) {
     Write-Host "`n==========================================" -ForegroundColor Green
     Write-Host "  SUCCESS: Installer Generated!" -ForegroundColor Green

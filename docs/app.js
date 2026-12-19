@@ -1,10 +1,10 @@
-// ChargeGate Interactive Demo & Theme Engine
+// ChargeHold Interactive Demo & Theme Engine
 
 let currentThreshold = 80;
 let isTravelMode = false;
 
 // Theme Engine with System Adaptation
-const THEME_STORAGE_KEY = 'chargegate-theme';
+const THEME_STORAGE_KEY = 'chargehold-theme';
 let webTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'auto';
 
 function initTheme() {

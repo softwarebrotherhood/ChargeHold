@@ -3,7 +3,7 @@
     Fetches GitHub Releases download_count stats, updates daily/weekly history JSON,
     and injects the latest numbers directly into docs/index.html.
 .PARAMETER Repository
-    GitHub repository in "owner/repo" format (default: softwarebrotherhood/ChargeGate).
+    GitHub repository in "owner/repo" format (default: softwarebrotherhood/ChargeHold).
 .PARAMETER StatsJsonPath
     Path to the JSON history file (default: docs/data/download-stats.json).
 .PARAMETER IndexHtmlPath
@@ -16,7 +16,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Repository = "softwarebrotherhood/ChargeGate",
+    [string]$Repository = "softwarebrotherhood/ChargeHold",
     [string]$StatsJsonPath = "docs/data/download-stats.json",
     [string]$IndexHtmlPath = "docs/index.html",
     [string]$Token = $env:GITHUB_TOKEN,
@@ -42,7 +42,7 @@ if (-not (Test-Path $statsDir)) {
 
 # 1. Fetch Releases from GitHub API
 $headers = @{
-    "User-Agent" = "ChargeGate-Stats-Updater"
+    "User-Agent" = "ChargeHold-Stats-Updater"
     "Accept"     = "application/vnd.github+json"
 }
 if (-not [string]::IsNullOrWhiteSpace($Token)) {

@@ -1,11 +1,21 @@
 # Changelog
 
-All notable changes to **ChargeGate** are documented in this file.
+All notable changes to **ChargeHold** (formerly ChargeGate) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+
+## [1.4.1] - 2026-12-19
+
+### Changed
+- **Rebranded to ChargeHold:**
+  - Renamed application, solution (`ChargeHold.sln`), namespaces (`ChargeHold.Core`, `ChargeHold.UI`), Windows setup installer (`ChargeHold-Setup-v1.4.1.exe`), portable executable (`ChargeHold.exe`), and repository URLs to **ChargeHold** (`https://github.com/softwarebrotherhood/ChargeHold`).
+  - Updated startup registry management (`AutoStartService`) to cleanly migrate/remove any legacy startup entry when toggling autostart.
+- **Website & UI Polish:**
+  - Updated "Sponsor" call-to-action labels to "Donate" across the desktop UI, website, and release notes.
+  - Added automated nightly `23:55 UTC` GitHub Releases download tracking (`download-stats.json`) and a live Community Download Activity panel on the showcase site.
 
 ## [1.4.0] - 2026-11-22
 

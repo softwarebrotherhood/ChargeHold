@@ -65,7 +65,7 @@ jobs:
                   -Headers @{
                       "Authorization" = "Bearer $env:GITHUB_TOKEN"
                       "Accept"        = "application/vnd.github+json"
-                      "User-Agent"    = "ChargeGate-Stats-Updater"
+                      "User-Agent"    = "ChargeHold-Stats-Updater"
                   }
               Write-Host "GitHub Pages rebuild queued successfully."
           } catch {

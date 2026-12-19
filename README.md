@@ -1,16 +1,16 @@
-# ChargeGate — Universal Battery Threshold Limiter
+# ChargeHold — Universal Battery Threshold Limiter
 
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://softwarebrotherhood.github.io/ChargeGate/)
+[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://softwarebrotherhood.github.io/ChargeHold/)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20SoftwareBrotherhood-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/softwarebrotherhood)
-[![Release](https://img.shields.io/badge/Version-v1.2.0-blue.svg?style=for-the-badge)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/Version-v1.4.1-blue.svg?style=for-the-badge)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![.NET 9](https://img.shields.io/badge/.NET-9.0-purple.svg?style=for-the-badge)](https://dotnet.microsoft.com/)
 
-**ChargeGate** is a lightweight, open-source battery charge threshold manager for Windows laptops, built with **.NET 9** and Windows 11 Fluent UI.
+**ChargeHold** is a lightweight, open-source battery charge threshold manager for Windows laptops, built with **.NET 9** and Windows 11 Fluent UI.
 
-Prolonged battery exposure to 100% state-of-charge while plugged into wall power accelerates lithium battery degradation. ChargeGate interfaces directly with hardware ACPI and BIOS management controllers to stop charging at healthy thresholds (such as 80%), replacing heavy manufacturer bloatware.
+Prolonged battery exposure to 100% state-of-charge while plugged into wall power accelerates lithium battery degradation. ChargeHold interfaces directly with hardware ACPI and BIOS management controllers to stop charging at healthy thresholds (such as 80%), replacing heavy manufacturer bloatware.
 
-👉 **Official Showcase Website**: [https://softwarebrotherhood.github.io/ChargeGate/](https://softwarebrotherhood.github.io/ChargeGate/)
+👉 **Official Showcase Website**: [https://softwarebrotherhood.github.io/ChargeHold/](https://softwarebrotherhood.github.io/ChargeHold/)
 
 ---
 
@@ -49,31 +49,31 @@ Prolonged battery exposure to 100% state-of-charge while plugged into wall power
 ## Getting Started
 
 ### Option 1: Standalone Portable Executable (No Install Required)
-Download the latest `ChargeGate-win-x64.zip` from [Releases](https://github.com/softwarebrotherhood/ChargeGate/releases), extract it, and run `ChargeGate.UI.exe`.
+Download the latest `ChargeHold-Setup-v1.4.1.exe` installer or `ChargeHold.exe` portable binary from [Releases](https://github.com/softwarebrotherhood/ChargeHold/releases).
 
 ### Option 2: Build From Source
 ```powershell
 # Clone the repository
-git clone https://github.com/softwarebrotherhood/ChargeGate.git
-cd ChargeGate
+git clone https://github.com/softwarebrotherhood/ChargeHold.git
+cd ChargeHold
 
 # Build the solution
 dotnet build
 
 # Run the UI
-dotnet run --project src/ChargeGate.UI/ChargeGate.UI.csproj
+dotnet run --project src/ChargeHold.UI/ChargeHold.UI.csproj
 
 # Package Local Windows Installer (.exe) & Portable Binary
 .\build-installer.ps1
 
 # Automate a New Release with Adapted Release Notes
-.\scripts\create-release.ps1 -Version 1.3.0
+.\scripts\create-release.ps1 -Version 1.4.1
 ```
 
 ---
 
 ## Releases & Packaging
-- **GitHub Actions Auto-Release:** Pushing a new version tag (`v*.*.*`) or pushing to `main` with a new version in `CHANGELOG.md` automatically compiles the standalone binary, packages the Inno Setup installer (`ChargeGate-Setup-v*.exe`), generates SHA-256 checksums, extracts version-adapted release notes from `CHANGELOG.md`, and publishes the GitHub Release.
+- **GitHub Actions Auto-Release:** Pushing a new version tag (`v*.*.*`) or pushing to `main` with a new version in `CHANGELOG.md` automatically compiles the standalone binary, packages the Inno Setup installer (`ChargeHold-Setup-v*.exe`), generates SHA-256 checksums, extracts version-adapted release notes from `CHANGELOG.md`, and publishes the GitHub Release.
 - **Local Helper:** Maintainers can run `.\scripts\create-release.ps1` to extract notes, build installers locally, and prepare/push tags in one step.
 
 ---
@@ -85,7 +85,7 @@ See [CHANGELOG.md](CHANGELOG.md) for full release notes and version history.
 
 ## Support & Donations
 
-ChargeGate is 100% free, ad-free, and independently maintained by **softwarebrotherhood**. If ChargeGate has helped preserve your laptop's battery lifespan, please consider supporting development on Ko-fi:
+ChargeHold is 100% free, ad-free, and independently maintained by **softwarebrotherhood**. If ChargeHold has helped preserve your laptop's battery lifespan, please consider supporting development on Ko-fi:
 
 [![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/softwarebrotherhood)
 

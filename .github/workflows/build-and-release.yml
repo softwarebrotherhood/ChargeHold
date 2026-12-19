@@ -1,4 +1,4 @@
-name: Build and Release ChargeGate
+name: Build and Release ChargeHold
 
 on:
   push:
@@ -86,10 +86,10 @@ jobs:
         echo "C:\Program Files (x86)\Inno Setup 6" >> $env:GITHUB_PATH
 
     - name: Restore Dependencies
-      run: dotnet restore ChargeGate.sln
+      run: dotnet restore ChargeHold.sln
 
     - name: Build Solution
-      run: dotnet build ChargeGate.sln -c Release --no-restore
+      run: dotnet build ChargeHold.sln -c Release --no-restore
 
     - name: Build Installer and Portable Binaries
       shell: pwsh
@@ -103,8 +103,8 @@ jobs:
         New-Item -ItemType Directory -Path $zipDir -Force | Out-Null
         Copy-Item dist/publish/* $zipDir -Recurse -Force
         Copy-Item README.md, CHANGELOG.md, LICENSE $zipDir -Force -ErrorAction SilentlyContinue
-        Compress-Archive -Path "$zipDir/*" -DestinationPath "dist/ChargeGate-v${{ steps.release_target.outputs.version }}-win-x64.zip" -Force
-        Write-Host "Release zip created: dist/ChargeGate-v${{ steps.release_target.outputs.version }}-win-x64.zip"
+        Compress-Archive -Path "$zipDir/*" -DestinationPath "dist/ChargeHold-v${{ steps.release_target.outputs.version }}-win-x64.zip" -Force
+        Write-Host "Release zip created: dist/ChargeHold-v${{ steps.release_target.outputs.version }}-win-x64.zip"
 
     - name: Extract Adapted Release Notes
       shell: pwsh
@@ -129,7 +129,7 @@ jobs:
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: ChargeGate-Build-v${{ steps.release_target.outputs.version }}
+        name: ChargeHold-Build-v${{ steps.release_target.outputs.version }}
         path: |
           dist/installer/*.exe
           dist/portable/*.exe
@@ -142,7 +142,7 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ steps.release_target.outputs.tag }}
-        name: ChargeGate ${{ steps.release_target.outputs.tag }}
+        name: ChargeHold ${{ steps.release_target.outputs.tag }}
         body_path: dist/RELEASE_NOTES.md
         files: |
           dist/installer/*.exe

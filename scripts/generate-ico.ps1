@@ -2,7 +2,7 @@ Add-Type -AssemblyName System.Drawing
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $srcImage = Join-Path $scriptDir "..\docs\assets\icon.png"
-$destIco = Join-Path $scriptDir "..\src\ChargeGate.UI\Resources\app.ico"
+$destIco = Join-Path $scriptDir "..\src\ChargeHold.UI\Resources\app.ico"
 $installerIco = Join-Path $scriptDir "..\installer\app.ico"
 
 # Load source image

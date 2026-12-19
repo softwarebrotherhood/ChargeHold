@@ -69,7 +69,7 @@
   <path d="M 152 114 Q 256 120 360 114 L 360 210 Q 256 250 152 210 Z" 
         fill="url(#glassGloss)"/>
 
-  <!-- ChargeGate Shield / Gate Symbol -->
+  <!-- ChargeHold Shield / Gate Symbol -->
   <g filter="url(#gatePulse)">
     <!-- Shield Outline -->
     <path d="M 256 168 L 334 202 C 334 286 298 340 256 366 C 214 340 178 286 178 202 Z" 
