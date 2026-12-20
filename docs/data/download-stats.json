@@ -1,44 +1,43 @@
 {
-    "repository":  "softwarebrotherhood/ChargeHold",
-    "updatedAt":  "2026-12-19T18:05:15Z",
-    "snapshotDate":  "2026-12-19",
-    "totalDownloads":  100,
-    "todayDownloads":  0,
-    "weeklyDownloads":  0,
-    "monthlyDownloads":  0,
-    "breakdown":  {
-                      "installer":  60,
-                      "portable":  16,
-                      "zip":  24
-                  },
-    "releases":  [
-                     {
-                         "tag":  "v1.4.0",
-                         "downloads":  95,
-                         "installer":  57,
-                         "portable":  15,
-                         "zip":  23
-                     },
-                     {
-                         "tag":  "v1.3.0",
-                         "downloads":  5,
-                         "installer":  3,
-                         "portable":  1,
-                         "zip":  1
-                     }
-                 ],
-    "dailyHistory":  [
-                         {
-                             "date":  "2026-12-18",
-                             "total":  100,
-                             "delta":  0,
-                             "isBaseline":  true
-                         },
-                         {
-                             "date":  "2026-12-19",
-                             "total":  100,
-                             "delta":  0,
-                             "isBaseline":  false
-                         }
-                     ]
+  "repository": "softwarebrotherhood/ChargeHold",
+  "updatedAt": "2026-12-20T02:29:54Z",
+  "snapshotDate": "2026-12-20",
+  "totalDownloads": 16,
+  "todayDownloads": 0,
+  "weeklyDownloads": 0,
+  "monthlyDownloads": 0,
+  "breakdown": {
+    "installer": 13,
+    "portable": 1,
+    "zip": 2
+  },
+  "releases": [
+    {
+      "tag": "v1.4.1",
+      "downloads": 16,
+      "installer": 13,
+      "portable": 1,
+      "zip": 2
+    }
+  ],
+  "dailyHistory": [
+    {
+      "date": "2026-12-18",
+      "total": 100,
+      "delta": 0,
+      "isBaseline": true
+    },
+    {
+      "date": "2026-12-19",
+      "total": 100,
+      "delta": 0,
+      "isBaseline": false
+    },
+    {
+      "date": "2026-12-20",
+      "total": 16,
+      "delta": 0,
+      "isBaseline": false
+    }
+  ]
 }
