@@ -10,8 +10,8 @@
         xmlns:controls="clr-namespace:ChargeHold.UI.Controls"
         mc:Ignorable="d"
         Title="ChargeHold — Battery Threshold Limiter"
-        Height="740" Width="500"
-        MinHeight="640" MinWidth="450"
+        Height="560" Width="405"
+        MinHeight="450" MinWidth="380"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="None">
@@ -32,9 +32,10 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- System Tray Notification Icon (Fixed click handlers — no broken string CommandParameter) -->
+        <!-- System Tray Notification Icon (Single left-click OR double-click shows app immediately) -->
         <tb:TaskbarIcon x:Name="TrayIcon"
                         ToolTipText="ChargeHold - Battery Limiter"
+                        TrayLeftMouseUp="OnTrayLeftClick"
                         TrayMouseDoubleClick="OnTrayDoubleClick">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu>
@@ -58,8 +59,8 @@
 
         <!-- Top Segmented View Switcher: Clean Dashboard vs Full Settings & Advanced -->
         <Border Grid.Row="1"
-                Margin="20,4,20,8"
-                Padding="4"
+                Margin="14,2,14,6"
+                Padding="3"
                 CornerRadius="8"
                 Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
@@ -117,7 +118,7 @@
         </Border>
 
         <!-- Main Scrollable Content Area -->
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20,4,20,12">
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,4,14,10">
             <StackPanel>
 
                 <!-- In-App Fluent Feedback Banner (replaces legacy modal MessageBox popups) -->
@@ -148,13 +149,13 @@
                 <!-- ========================================================= -->
                 <StackPanel Visibility="{Binding IsDashboardTab, Converter={StaticResource BooleanToVisibilityConverter}}">
 
-                    <!-- Primary Battery Hero Card -->
+                    <!-- Primary Battery Hero Card (Compact & Scannable) -->
                     <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="10"
-                            Padding="18"
-                            Margin="0,0,0,14">
+                            Padding="13,11"
+                            Margin="0,0,0,10">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -167,40 +168,40 @@
                             <!-- Header: Percentage + Health & Mode Badges -->
                             <Grid Grid.Row="0">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:SymbolIcon Symbol="BatteryCharge24" FontSize="38" Margin="0,0,12,0"
+                                    <ui:SymbolIcon Symbol="BatteryCharge24" FontSize="30" Margin="0,0,10,0"
                                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                            <TextBlock Text="{Binding BatteryPercentage}" FontSize="38" FontWeight="Bold" LineHeight="38" />
-                                            <TextBlock Text="%" FontSize="20" FontWeight="SemiBold" Margin="2,0,0,5" VerticalAlignment="Bottom" />
+                                            <TextBlock Text="{Binding BatteryPercentage}" FontSize="30" FontWeight="Bold" LineHeight="30" />
+                                            <TextBlock Text="%" FontSize="16" FontWeight="SemiBold" Margin="2,0,0,4" VerticalAlignment="Bottom" />
                                         </StackPanel>
-                                        <TextBlock Text="{Binding StatusDescription}" FontSize="11.5"
-                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding StatusDescription}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,1,0,0" />
                                     </StackPanel>
                                 </StackPanel>
 
                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top">
                                     <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                                            CornerRadius="12" Padding="10,4" HorizontalAlignment="Right">
+                                            CornerRadius="10" Padding="8,3" HorizontalAlignment="Right">
                                         <StackPanel Orientation="Horizontal">
-                                            <ui:SymbolIcon Symbol="HeartPulse24" FontSize="13" Foreground="{Binding HealthColor}" Margin="0,0,5,0" />
-                                            <TextBlock Text="{Binding HealthPercentage, StringFormat='Health: {0}%'}" FontSize="11.5" FontWeight="SemiBold" />
+                                            <ui:SymbolIcon Symbol="HeartPulse24" FontSize="12" Foreground="{Binding HealthColor}" Margin="0,0,4,0" />
+                                            <TextBlock Text="{Binding HealthPercentage, StringFormat='Health: {0}%'}" FontSize="10.5" FontWeight="SemiBold" />
                                         </StackPanel>
                                     </Border>
 
                                     <!-- Honest Hardware vs Software Alert Mode Pill -->
                                     <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                                            CornerRadius="10" Padding="8,2" Margin="0,5,0,0" HorizontalAlignment="Right">
+                                            CornerRadius="10" Padding="7,2" Margin="0,4,0,0" HorizontalAlignment="Right">
                                         <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="6" Height="6" Fill="{Binding ControlModeBadgeColor}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding ControlModeBadgeText}" FontSize="10" FontWeight="SemiBold"
+                                            <Ellipse Width="5.5" Height="5.5" Fill="{Binding ControlModeBadgeColor}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding ControlModeBadgeText}" FontSize="9.5" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
                                     </Border>
 
-                                    <TextBlock Text="{Binding CapacityStats}" FontSize="10"
+                                    <TextBlock Text="{Binding CapacityStats}" FontSize="9.5"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                               HorizontalAlignment="Right" Margin="0,4,2,0" />
+                                               HorizontalAlignment="Right" Margin="0,3,2,0" />
                                 </StackPanel>
                             </Grid>
 
@@ -208,11 +209,11 @@
                             <ProgressBar Grid.Row="1"
                                          Value="{Binding BatteryPercentage}"
                                          Maximum="100"
-                                         Height="8"
-                                         Margin="0,14,0,10" />
+                                         Height="6"
+                                         Margin="0,10,0,8" />
 
                             <!-- Real-Time Hardware Telemetry Strip -->
-                            <Grid Grid.Row="2" Margin="0,0,0,8">
+                            <Grid Grid.Row="2" Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -298,8 +299,8 @@
                                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
                                         CornerRadius="8"
-                                        Padding="13,11"
-                                        Margin="0,0,0,8">
+                                        Padding="11,8"
+                                        Margin="0,0,0,6">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -308,22 +309,23 @@
 
                                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Label}" FontSize="13.5" FontWeight="SemiBold" />
-                                                <Border CornerRadius="4" Padding="6,1" Margin="8,0,0,0"
+                                                <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold" />
+                                                <Border CornerRadius="4" Padding="5,1" Margin="6,0,0,0"
                                                         Background="#2210B981"
                                                         Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                    <TextBlock Text="ACTIVE" Foreground="#10B981" FontWeight="Bold" FontSize="9.5" />
+                                                    <TextBlock Text="ACTIVE" Foreground="#10B981" FontWeight="Bold" FontSize="9" />
                                                 </Border>
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                            <TextBlock Text="{Binding Description}" FontSize="10.5"
                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                       TextWrapping="Wrap" Margin="0,3,12,0" />
+                                                       TextWrapping="Wrap" Margin="0,2,10,0" />
                                         </StackPanel>
 
                                         <ui:Button Grid.Column="1"
                                                    Content="Apply"
                                                    Appearance="Primary"
-                                                   Padding="14,6"
+                                                   Padding="12,5"
+                                                   FontSize="11.5"
                                                    VerticalAlignment="Center"
                                                    Command="{Binding ElementName=RootWindow, Path=DataContext.SetThresholdCommand}"
                                                    CommandParameter="{Binding Percentage}" />
@@ -338,8 +340,8 @@
                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8"
-                            Padding="13,11"
-                            Margin="0,2,0,12">
+                            Padding="11,9"
+                            Margin="0,2,0,9">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -401,7 +403,7 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Padding="8,4" Margin="0,0,4,0"
+                                    <ui:Button Padding="7,3" Margin="0,0,4,0"
                                                Command="{Binding SwitchGraphModeCommand}" CommandParameter="Watts"
                                                ToolTip="Show real-time charger input (+W) and discharge drain (-W)">
                                         <ui:Button.Style>
@@ -414,9 +416,9 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </ui:Button.Style>
-                                        <TextBlock Text="Watts (W)" FontSize="10.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="W" FontSize="10.5" FontWeight="SemiBold" />
                                     </ui:Button>
-                                    <ui:Button Padding="8,4"
+                                    <ui:Button Padding="7,3" Margin="0,0,4,0"
                                                Command="{Binding SwitchGraphModeCommand}" CommandParameter="Percentage"
                                                ToolTip="Show battery charge percentage history over time">
                                         <ui:Button.Style>
@@ -429,7 +431,12 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </ui:Button.Style>
-                                        <TextBlock Text="Level (%)" FontSize="10.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="%" FontSize="10.5" FontWeight="SemiBold" />
+                                    </ui:Button>
+                                    <ui:Button Padding="6,3" Appearance="Transparent"
+                                               Command="{Binding ToggleGraphVisibilityCommand}"
+                                               ToolTip="Collapse or expand telemetry graph">
+                                        <ui:SymbolIcon Symbol="ChevronDown24" FontSize="12" />
                                     </ui:Button>
                                 </StackPanel>
                             </Grid>
@@ -472,7 +479,7 @@
                                                              Points="{Binding TelemetryHistory}"
                                                              GraphMode="{Binding GraphMode}"
                                                              ThresholdPercentage="{Binding SelectedThreshold}"
-                                                             Height="128"
+                                                             Height="92"
                                                              Margin="0,2,0,4" />
 
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
@@ -777,8 +784,8 @@
                     </ui:Button>
                 </StackPanel>
 
-                <ui:Button Grid.Column="1" Appearance="Primary" Command="{Binding OpenSponsorCommand}"
-                           ToolTip="Support ChargeHold development on Ko-fi">
+                <ui:Button Grid.Column="1" Appearance="Primary" Command="{Binding OpenDonateDialogCommand}"
+                           ToolTip="Support ChargeHold open-source development">
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon Symbol="Heart24" FontSize="14" Foreground="#FF5E5B" Margin="0,0,6,0" />
                         <TextBlock Text="Donate" FontWeight="SemiBold" />
@@ -786,6 +793,73 @@
                 </ui:Button>
             </Grid>
         </Border>
+
+        <!-- Polite In-App Fluent Donate / Support Popup Overlay -->
+        <Grid Grid.Row="0" Grid.RowSpan="4"
+              Visibility="{Binding IsDonateDialogVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+              Background="#A8000000"
+              Panel.ZIndex="100">
+            <Border MaxWidth="350"
+                    Margin="20"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource ApplicationBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1.5"
+                    CornerRadius="14"
+                    Padding="22,20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.45" Color="Black" />
+                </Border.Effect>
+                <StackPanel>
+                    <Border Width="48" Height="48" CornerRadius="24" Background="#20FF5E5B"
+                            HorizontalAlignment="Center" Margin="0,0,0,12">
+                        <ui:SymbolIcon Symbol="Heart24" FontSize="24" Foreground="#FF5E5B"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <TextBlock Text="Enjoying ChargeHold?"
+                               FontSize="17" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,0,0,6" />
+
+                    <TextBlock Text="ChargeHold is 100% free, open-source, and ad-free. If it's helping extend your laptop's battery life, consider supporting independent development!"
+                               FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Margin="0,0,0,16" />
+
+                    <ui:Button Appearance="Primary" HorizontalAlignment="Stretch" Padding="12,9"
+                               Margin="0,0,0,8" Command="{Binding DonateNowCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Heart24" FontSize="14" Foreground="#FF5E5B" Margin="0,0,6,0" />
+                            <TextBlock Text="Donate on Ko-fi" FontWeight="SemiBold" FontSize="12.5" />
+                        </StackPanel>
+                    </ui:Button>
+
+                    <ui:Button Appearance="Secondary" HorizontalAlignment="Stretch" Padding="12,8"
+                               Margin="0,0,0,12" Command="{Binding StarOnGitHubCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Star24" FontSize="14" Foreground="#F59E0B" Margin="0,0,6,0" />
+                            <TextBlock Text="Star on GitHub (Free)" FontWeight="SemiBold" FontSize="12" />
+                        </StackPanel>
+                    </ui:Button>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:Button Grid.Column="0" Appearance="Transparent" HorizontalAlignment="Stretch" Padding="6,5"
+                                   Command="{Binding SnoozeDonateDialogCommand}">
+                            <TextBlock Text="Maybe Later" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </ui:Button>
+                        <ui:Button Grid.Column="1" Appearance="Transparent" HorizontalAlignment="Stretch" Padding="6,5"
+                                   Command="{Binding DismissDonateForeverCommand}">
+                            <TextBlock Text="Don't Ask Again" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </ui:Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
 
     </Grid>
 </ui:FluentWindow>

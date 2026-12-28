@@ -149,4 +149,24 @@ public class BatteryCoreTests
         Assert.Equal(14.0, svc.PeakDrainWatts);
         Assert.Equal(12.0, svc.AverageDrainWatts);
     }
+
+    [Fact]
+    public void AppSettings_SupportPrompt_RespectsLaunchCountSnoozeAndPermanentDismiss()
+    {
+        var now = new DateTime(2026, 12, 28, 12, 0, 0, DateTimeKind.Utc);
+        var s = new AppSettings { LaunchCount = 1 };
+        Assert.False(s.ShouldShowSupportPrompt(now)); // Never nags on first launch
+
+        s.LaunchCount = 2;
+        Assert.True(s.ShouldShowSupportPrompt(now));
+
+        s.LastSupportPromptUtc = now.AddDays(-5); // Snoozed within 14 days
+        Assert.False(s.ShouldShowSupportPrompt(now));
+
+        s.LastSupportPromptUtc = now.AddDays(-15); // Snooze expired
+        Assert.True(s.ShouldShowSupportPrompt(now));
+
+        s.SupportPromptDismissed = true; // Permanently dismissed
+        Assert.False(s.ShouldShowSupportPrompt(now));
+    }
 }

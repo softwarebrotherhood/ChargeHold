@@ -16,4 +16,21 @@ public class AppSettings
     public bool IsTravelModeActive { get; set; } = false;
     public int TravelRestoreThreshold { get; set; } = 80;
     public string PreferredGraphMode { get; set; } = "Watts";
+
+    // First-launch & polite community support prompt state
+    public bool HasCompletedFirstLaunch { get; set; } = false;
+    public int LaunchCount { get; set; } = 0;
+    public bool SupportPromptDismissed { get; set; } = false;
+    public DateTime? LastSupportPromptUtc { get; set; }
+
+    public bool ShouldShowSupportPrompt(DateTime utcNow)
+    {
+        if (SupportPromptDismissed) return false;
+        if (LaunchCount < 2) return false;
+        if (LastSupportPromptUtc.HasValue && (utcNow - LastSupportPromptUtc.Value).TotalDays < 14)
+        {
+            return false;
+        }
+        return true;
+    }
 }

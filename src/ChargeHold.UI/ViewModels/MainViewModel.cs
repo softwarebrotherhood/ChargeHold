@@ -25,6 +25,13 @@ public partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isSettingsTab;
 
+    // First-launch & polite Donate/Support overlay state
+    public bool WasFirstLaunch { get; private set; }
+    private bool _supportPromptShownThisSession;
+
+    [ObservableProperty]
+    private bool _isDonateDialogVisible;
+
     [ObservableProperty]
     private bool _isGraphExpanded = true;
 
@@ -181,6 +188,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _settingsService = new AppSettingsService();
         var saved = _settingsService.Load();
 
+        WasFirstLaunch = !saved.HasCompletedFirstLaunch;
+        saved.HasCompletedFirstLaunch = true;
+        saved.LaunchCount = Math.Max(0, saved.LaunchCount) + 1;
+        _settingsService.Save(saved);
+
         _currentTheme = saved.Theme;
         _startWithWindows = AutoStartService.IsAutoStartEnabled();
         _startMinimized = saved.StartMinimized || AutoStartService.IsAutoStartMinimized();
@@ -200,6 +212,63 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
         _isInitializing = false;
         _ = InitializeAsync();
+    }
+
+    public void CheckAutoSupportPrompt()
+    {
+        if (_supportPromptShownThisSession || IsDonateDialogVisible) return;
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        if (s.ShouldShowSupportPrompt(DateTime.UtcNow))
+        {
+            _supportPromptShownThisSession = true;
+            IsDonateDialogVisible = true;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenDonateDialog()
+    {
+        IsDonateDialogVisible = true;
+    }
+
+    [RelayCommand]
+    public void DonateNow()
+    {
+        IsDonateDialogVisible = false;
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        s.SupportPromptDismissed = true;
+        s.LastSupportPromptUtc = DateTime.UtcNow;
+        _settingsService.Save(s);
+        OpenUrl("https://ko-fi.com/softwarebrotherhood");
+    }
+
+    [RelayCommand]
+    public void StarOnGitHub()
+    {
+        IsDonateDialogVisible = false;
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        s.LastSupportPromptUtc = DateTime.UtcNow;
+        _settingsService.Save(s);
+        OpenUrl("https://github.com/softwarebrotherhood/ChargeHold");
+    }
+
+    [RelayCommand]
+    public void SnoozeDonateDialog()
+    {
+        IsDonateDialogVisible = false;
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        s.LastSupportPromptUtc = DateTime.UtcNow;
+        _settingsService.Save(s);
+    }
+
+    [RelayCommand]
+    public void DismissDonateForever()
+    {
+        IsDonateDialogVisible = false;
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        s.SupportPromptDismissed = true;
+        s.LastSupportPromptUtc = DateTime.UtcNow;
+        _settingsService.Save(s);
     }
 
     private async Task InitializeAsync()

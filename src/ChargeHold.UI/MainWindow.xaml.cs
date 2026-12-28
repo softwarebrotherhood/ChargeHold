@@ -37,20 +37,21 @@ public partial class MainWindow : FluentWindow
         }
         catch { }
 
-        var initialTheme = (DataContext as ViewModels.MainViewModel)?.CurrentTheme ?? "System";
-        ApplyTheme(initialTheme);
+        var vmInit = DataContext as ViewModels.MainViewModel;
+        ApplyTheme(vmInit?.CurrentTheme ?? "System");
 
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Loaded += OnWindowLoaded;
+        StateChanged += OnWindowStateChanged;
 
-        // GitHub Issue #1: Support starting minimized directly to the system tray
-        bool startMinimized = App.StartMinimizedFromArgs;
-        if (!startMinimized && DataContext is ViewModels.MainViewModel vmInit && vmInit.StartMinimized)
+        // First launch ALWAYS displays the window; subsequent launches respect --minimized / StartMinimized
+        bool shouldStartMinimized = false;
+        if (vmInit != null && !vmInit.WasFirstLaunch)
         {
-            startMinimized = true;
+            shouldStartMinimized = App.StartMinimizedFromArgs || vmInit.StartMinimized;
         }
 
-        if (startMinimized)
+        if (shouldStartMinimized)
         {
             ShowInTaskbar = false;
             WindowState = WindowState.Minimized;
@@ -70,6 +71,7 @@ public partial class MainWindow : FluentWindow
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        // Single-instance wakeup when user clicks app icon while ChargeHold is already running in tray
         if (msg == App.ShowExistingWindowMessage)
         {
             RestoreFromTray();
@@ -113,6 +115,38 @@ public partial class MainWindow : FluentWindow
             };
 
             UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold);
+
+            // Polite support prompt check only when the window is visibly shown (never while hidden in tray)
+            if (Visibility == Visibility.Visible)
+            {
+                SchedulePoliteSupportCheck(vm);
+            }
+        }
+    }
+
+    private void SchedulePoliteSupportCheck(ViewModels.MainViewModel vm)
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(2500);
+            Dispatcher.Invoke(() =>
+            {
+                if (Visibility == Visibility.Visible && WindowState != WindowState.Minimized)
+                {
+                    vm.CheckAutoSupportPrompt();
+                }
+            });
+        });
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        // When user clicks minimize button (_) and tray mode is enabled, tuck cleanly into the taskbar tray
+        if (WindowState == WindowState.Minimized &&
+            (DataContext as ViewModels.MainViewModel)?.MinimizeToTrayOnClose == true)
+        {
+            Hide();
+            ShowInTaskbar = false;
         }
     }
 
@@ -120,7 +154,6 @@ public partial class MainWindow : FluentWindow
     {
         try
         {
-            // Render crisp 32x32 bitmap for sharp high-DPI tray badges
             using var bitmap = new Bitmap(32, 32);
             using (var g = Graphics.FromImage(bitmap))
             {
@@ -153,7 +186,6 @@ public partial class MainWindow : FluentWindow
                 g.DrawString(text, font, textBrush, new RectangleF(0, 1, 32, 31), fmt);
             }
 
-            // FIXED: Prevent Win32 GDI HICON leak by cloning and destroying raw handle + disposing old icon!
             IntPtr hIcon = bitmap.GetHicon();
             try
             {
@@ -175,6 +207,9 @@ public partial class MainWindow : FluentWindow
         }
         catch { }
     }
+
+    // Single left-click on tray icon immediately shows/restores ChargeHold!
+    private void OnTrayLeftClick(object sender, RoutedEventArgs e) => RestoreFromTray();
 
     private void OnTrayDoubleClick(object sender, RoutedEventArgs e) => RestoreFromTray();
 
@@ -235,16 +270,23 @@ public partial class MainWindow : FluentWindow
     public void ApplyTheme(string themeMode)
     {
         App.ApplyThemeByName(themeMode);
-        // Re-render custom vector graph so gridlines/crosshair adapt immediately to Light/Dark mode
         TelemetryGraph?.InvalidateVisual();
     }
 
     private void RestoreFromTray()
     {
         ShowInTaskbar = true;
-        this.Show();
-        this.WindowState = WindowState.Normal;
-        this.Activate();
+        Show();
+        WindowState = WindowState.Normal;
+        // Brief Topmost toggle guarantees Windows brings the window to front above other apps
+        Topmost = true;
+        Activate();
+        Topmost = false;
+
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            SchedulePoliteSupportCheck(vm);
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -254,13 +296,13 @@ public partial class MainWindow : FluentWindow
         if (!_isExplicitExit && minimizeToTray)
         {
             e.Cancel = true;
-            this.Hide();
+            Hide();
             ShowInTaskbar = false;
             if ((DataContext as ViewModels.MainViewModel)?.EnableNotifications ?? true)
             {
                 try
                 {
-                    TrayIcon.ShowBalloonTip("ChargeHold", "Running quietly in the system tray to protect your battery.", BalloonIcon.Info);
+                    TrayIcon.ShowBalloonTip("ChargeHold", "Running quietly in the system tray. Click the tray icon anytime to reopen.", BalloonIcon.Info);
                 }
                 catch { }
             }
