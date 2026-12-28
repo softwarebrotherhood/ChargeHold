@@ -3,25 +3,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChargeHold — Universal Battery Charge Limiter for Windows</title>
-  <meta name="description" content="ChargeHold is a lightweight, open-source battery charge threshold limiter for Windows laptops. Cap charging at 80% directly in hardware to extend battery life.">
+  <title>ChargeHold — Free Windows 11 &amp; 10 Laptop Battery Charge Limiter (80% Cap)</title>
+  <meta name="description" content="ChargeHold is a free, open-source Windows 11 &amp; 10 battery charge limiter. Cap laptop charging at 80% directly in BIOS/EC on HP, Lenovo ThinkPad (dual-battery), ASUS, Dell, Acer, Samsung, Surface &amp; LG Gram — zero bloatware, zero telemetry.">
+  <meta name="keywords" content="Windows battery charge limiter, limit laptop battery to 80 percent, Windows 11 battery health app, ThinkPad dual battery charge threshold, ASUS ATKACPI battery limiter, HP Battery Health Manager GUI, Dell battery charge cap, open source battery saver Windows, ChargeHold">
+  <meta name="author" content="SoftwareBrotherHood">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#0b0f19">
   <meta name="google-site-verification" content="S6jhCkhbXJQEjgvhiZ2Dq3IJ3RbNMIXoqjdDafNR4ec" />
   <link rel="canonical" href="https://softwarebrotherhood.github.io/ChargeHold/" />
+  <link rel="alternate" type="text/plain" href="https://softwarebrotherhood.github.io/ChargeHold/llms.txt" title="ChargeHold LLM Summary" />
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ChargeHold">
+  <meta property="og:title" content="ChargeHold — Free Open-Source Laptop Battery Charge Limiter for Windows">
+  <meta property="og:description" content="Cap laptop battery charging at 80% directly in BIOS/EC on HP, Lenovo ThinkPad (including dual-battery T440/T480), ASUS, Dell, Acer, Samsung, Surface &amp; LG Gram. Free, open-source, under 20 MB RAM.">
+  <meta property="og:url" content="https://softwarebrotherhood.github.io/ChargeHold/">
+  <meta property="og:image" content="https://softwarebrotherhood.github.io/ChargeHold/assets/icon.png">
+  <meta property="og:image:alt" content="ChargeHold Windows Battery Limiter App Icon">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ChargeHold — Universal Windows Battery Charge Limiter">
+  <meta name="twitter:description" content="Stop wearing out your laptop battery at 100%. Free, open-source 80% BIOS/EC charge limiter for Windows 10 &amp; 11 with dual-battery support and live wattage graphs.">
+  <meta name="twitter:image" content="https://softwarebrotherhood.github.io/ChargeHold/assets/icon.png">
+
+  <!-- Structured Data (JSON-LD) for Google Rich Results & Generative AI Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ChargeHold",
+        "alternateName": "ChargeHold Battery Limiter",
+        "url": "https://softwarebrotherhood.github.io/ChargeHold/",
+        "downloadUrl": "https://github.com/softwarebrotherhood/ChargeHold/releases/latest",
+        "softwareVersion": "1.5.0",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "memoryRequirements": "20 MB RAM",
+        "description": "Free, open-source, lightweight Windows laptop battery charge threshold limiter built with .NET 9 and Fluent UI. Sets hardware BIOS/EC charge caps (such as 80%) with AC passthrough, dual-battery ThinkPad support, live wattage telemetry graphs, Travel Mode, and silent tray startup.",
+        "image": "https://softwarebrotherhood.github.io/ChargeHold/assets/icon.png",
+        "author": {
+          "@type": "Organization",
+          "name": "SoftwareBrotherHood",
+          "url": "https://github.com/softwarebrotherhood"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Hardware BIOS and Embedded Controller battery charge limit (40% to 100%)",
+          "Supports HP, Lenovo ThinkPad (single and dual battery), IdeaPad, Legion, ASUS, Dell, Acer, Samsung, Surface, and LG Gram",
+          "Dual-battery Power Bridge detection and independent threshold targeting",
+          "Real-time charger input (+W), discharge drain (-W), voltage (V), and cycle count graphs",
+          "Smart Travel Mode one-time 100% top-up with automatic revert on unplug",
+          "Start minimized to Windows system tray with dynamic percentage badge",
+          "Dark and Light Fluent UI adapting automatically to Windows theme",
+          "Zero ads, zero account, zero app telemetry"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I limit my laptop battery charge to 80% on Windows 11 without manufacturer bloatware?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Install ChargeHold (free and open-source) and select the 80% Battery Health preset on the Dashboard. ChargeHold writes the threshold directly to your laptop's BIOS or Embedded Controller via vendor WMI/ACPI drivers (such as HP InstrumentedBIOS, ASUS ATKACPI, Lenovo IBMPmDrv/EnergyDrv, Dell DCIM, and Acer BatteryControl) without installing heavy OEM suites."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ChargeHold support dual-battery laptops like ThinkPad T440 or T480?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChargeHold detects both internal and external batteries simultaneously, shows individual pack health and charge percentage on the Dashboard, and lets you apply ThinkPad IBMPmDrv/PWRMGRV charge limits to Battery 1, Battery 2, or both batteries together."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Windows laptop brands are compatible with ChargeHold?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ChargeHold provides direct hardware charge limiting for HP, Lenovo (ThinkPad, IdeaPad, Legion, Yoga), ASUS (ROG, TUF, ZenBook, VivoBook), Dell (XPS, Latitude, Precision, Inspiron), Acer (Swift, Aspire, Nitro, Predator), Samsung Galaxy Book, Microsoft Surface, and LG Gram. All other Windows laptops are supported via persistent Smart Alert Mode."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can ChargeHold start minimized in the Windows system tray automatically?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Enable 'Start with Windows' and 'Start minimized to system tray' in Settings & Advanced (or select the startup option in ChargeHold-Setup.exe). ChargeHold launches silently with --minimized and displays a live battery percentage badge in the tray."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is ChargeHold free, open-source, and safe with zero telemetry?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ChargeHold is 100% free, MIT-licensed open-source software built on .NET 9 with full source code and automated GitHub Actions builds with SHA-256 checksums. The desktop application contains zero ads, zero user accounts, and zero telemetry."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N4656J56"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-N4656J56');</script>
+  <!-- End Google Tag Manager -->
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N4656J56" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <!-- Ambient background glow elements -->
   <div class="glow-orb orb-1"></div>
   <div class="glow-orb orb-2"></div>
@@ -33,7 +145,7 @@
       <a href="#" class="brand">
         <img src="assets/icon.png" width="32" height="32" alt="ChargeHold Icon" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);">
         <span class="brand-name">ChargeHold</span>
-        <span class="badge-tag">v1.4.1</span>
+        <span class="badge-tag">v1.5.0</span>
       </a>
 
       <div class="nav-links">
@@ -41,6 +153,7 @@
         <a href="#science">Why 80%?</a>
         <a href="#compatibility">Supported Laptops</a>
         <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
       </div>
 
       <div class="nav-actions">
@@ -367,8 +480,8 @@
 
         <div class="feature-card">
           <div class="feature-icon">📊</div>
-          <h3>Hardware Telemetry</h3>
-          <p>Inspect real-time wattage draw ($W$), cell pack voltage ($V$), and true hardware cycle count reported by smart battery registers.</p>
+          <h3>Hardware Telemetry &amp; Dual-Battery</h3>
+          <p>Inspect real-time charger input (+W), discharge drain (-W), cell voltage (V), cycle counts, and per-pack stats on dual-battery laptops.</p>
         </div>
 
         <div class="feature-card">
@@ -405,30 +518,37 @@
 
         <div class="brand-card">
           <div class="brand-logo-name">ASUS</div>
-          <div class="brand-method">ASUS ATK / WMI Controller</div>
-          <div class="brand-detail">Direct WMNB <code>0x00120057</code> method invocation</div>
-          <div class="brand-status supported">● Supported (60%, 80%, 100%)</div>
+          <div class="brand-method">ASUS ATKACPI / WMI (G-Helper)</div>
+          <div class="brand-detail">Direct <code>\\.\ATKACPI</code> &amp; WMNB <code>0x00120057</code> control with custom sliders</div>
+          <div class="brand-status supported">● Supported (40%–100%)</div>
         </div>
 
         <div class="brand-card">
           <div class="brand-logo-name">Lenovo</div>
-          <div class="brand-method">Vantage Conservation &amp; ThinkPad</div>
-          <div class="brand-detail">Supports IdeaPad/Legion Conservation and ThinkPad stop thresholds</div>
-          <div class="brand-status supported">● Supported (60%, 80%, 100%)</div>
+          <div class="brand-method">ThinkPad Dual-Battery &amp; IdeaPad/Legion</div>
+          <div class="brand-detail"><code>\\.\IBMPmDrv</code> + <code>PWRMGRV</code> for ThinkPad (T440/T480/X1) &amp; <code>\\.\EnergyDrv</code> Conservation</div>
+          <div class="brand-status supported">● Supported (40%–100% &amp; Dual Pack)</div>
         </div>
 
         <div class="brand-card">
           <div class="brand-logo-name">Dell</div>
           <div class="brand-method">Dell Command | DCIM Sysman</div>
-          <div class="brand-detail">AC Custom and Adaptive charging modes via <code>DCIM_BatteryChargingSettings</code></div>
-          <div class="brand-status supported">● Supported (80%, 85%, 100%)</div>
+          <div class="brand-detail">Custom Start/Stop, Primarily AC Use, and Adaptive modes via <code>DCIM_BIOSService</code></div>
+          <div class="brand-status supported">● Supported (55%–100%)</div>
         </div>
 
         <div class="brand-card">
           <div class="brand-logo-name">Acer</div>
-          <div class="brand-method">Acer Care Center WMI</div>
-          <div class="brand-detail">Direct threshold register controls for Swift, Aspire, and Predator</div>
+          <div class="brand-method">Acer Care Center / AcerSense</div>
+          <div class="brand-detail">Direct hardware 80% cap via <code>root\wmi:BatteryControl</code></div>
           <div class="brand-status supported">● Supported (80%, 100%)</div>
+        </div>
+
+        <div class="brand-card">
+          <div class="brand-logo-name">Samsung</div>
+          <div class="brand-method">Samsung Battery Life Extender</div>
+          <div class="brand-detail">Galaxy Book 80% / 85% protection via Samsung Settings WMI &amp; Registry</div>
+          <div class="brand-status supported">● Supported (80%, 85%, 100%)</div>
         </div>
 
         <div class="brand-card">
@@ -465,9 +585,9 @@
         <div class="download-methods">
           <div class="method-card">
             <div class="method-badge">Recommended</div>
-            <h3>Standalone Portable .exe</h3>
-            <p>Single executable file. No installation or setup required. Run as Administrator.</p>
-            <a href="https://github.com/softwarebrotherhood/ChargeHold/releases" class="btn btn-primary btn-block">Download Latest Release</a>
+            <h3>Windows Installer &amp; Portable .exe</h3>
+            <p>Download <strong>ChargeHold-Setup-v1.5.0.exe</strong> (with silent tray startup option) or the standalone portable <strong>ChargeHold.exe</strong>.</p>
+            <a href="https://github.com/softwarebrotherhood/ChargeHold/releases" class="btn btn-primary btn-block">Download v1.5.0 Release</a>
           </div>
 
           <div class="method-card">
@@ -517,6 +637,43 @@
             <span>Last sync: <strong id="stat-updated-at"><!-- STATS:UPDATED_AT -->2026-12-28 03:31 UTC<!-- /STATS:UPDATED_AT --></strong></span>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions (SEO + GEO Rich Results) -->
+  <section class="section faq-section" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Questions &amp; Answers</span>
+        <h2 class="section-title-large">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How do I limit my laptop battery charge to 80% on Windows 11 without manufacturer bloatware?</summary>
+          <p>Download and run <strong>ChargeHold</strong>, then click <strong>Apply</strong> on the 80% Battery Health preset. ChargeHold sets the charge threshold directly in your laptop's BIOS or Embedded Controller using native Windows vendor interfaces (HP InstrumentedBIOS, ASUS ATKACPI, Lenovo IBMPmDrv/EnergyDrv, Dell DCIM, Acer BatteryControl, Samsung, Surface, and LG Gram) without heavy background suites.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Does ChargeHold support dual-battery laptops like ThinkPad T440 or T480?</summary>
+          <p>Yes. ChargeHold enumerates all installed batteries simultaneously, displays individual internal and external battery percentages and health cards on the Dashboard, and lets you target <strong>All Batteries</strong>, <strong>Battery 1</strong>, or <strong>Battery 2</strong> in Settings &amp; Advanced.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Which Windows laptop brands are compatible with ChargeHold?</summary>
+          <p>Direct hardware limiting supports <strong>HP</strong>, <strong>Lenovo</strong> (ThinkPad, IdeaPad, Legion, Yoga), <strong>ASUS</strong> (ROG, TUF, ZenBook, VivoBook), <strong>Dell</strong> (XPS, Latitude, Precision, Inspiron), <strong>Acer</strong> (Swift, Aspire, Nitro, Predator), <strong>Samsung Galaxy Book</strong>, <strong>Microsoft Surface</strong>, and <strong>LG Gram</strong>. Any other Windows laptop works via persistent Smart Alert Mode with tray notifications.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can ChargeHold start minimized in the Windows system tray automatically?</summary>
+          <p>Yes. Toggle <strong>Start with Windows</strong> and <strong>Start minimized to system tray</strong> under <strong>Settings &amp; Advanced</strong> (or check the startup task during installation). ChargeHold boots silently with <code>--minimized</code> and shows a live battery ring badge in your tray.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is ChargeHold free, open-source, and safe with zero telemetry?</summary>
+          <p>Yes. ChargeHold is 100% free, MIT-licensed open-source software compiled transparently via GitHub Actions with published <code>SHA256SUMS.txt</code> checksums. The desktop application contains zero ads, zero accounts, and zero telemetry.</p>
+        </details>
       </div>
     </div>
   </section>

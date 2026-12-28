@@ -1,0 +1,38 @@
+# ChargeHold
+
+> ChargeHold is a free, open-source, lightweight Windows 10 & Windows 11 laptop battery charge threshold limiter built with .NET 9 and Fluent UI. It caps battery charging (for example at 80%) directly in laptop BIOS/EC firmware to double lithium-ion battery lifespan without manufacturer bloatware or telemetry.
+
+## Official Links
+- Website: https://softwarebrotherhood.github.io/ChargeHold/
+- GitHub Repository: https://github.com/softwarebrotherhood/ChargeHold
+- Latest Releases & Windows Installer (.exe): https://github.com/softwarebrotherhood/ChargeHold/releases/latest
+- Changelog: https://github.com/softwarebrotherhood/ChargeHold/blob/main/CHANGELOG.md
+- License: MIT (100% Free & Open Source)
+- Developer / Publisher: SoftwareBrotherHood
+
+## Key Capabilities (v1.5.0)
+- Hardware BIOS/EC battery charge limit control (40%–100%) with AC passthrough (0.0 W battery wear while plugged in)
+- Dual-battery laptop support (e.g., ThinkPad T440/T450/T460/T470/T480 Power Bridge): detects both internal and external packs and supports Battery 1, Battery 2, or Both targeting
+- Clean Dashboard (hero battery card, quick presets, Travel Mode, live wattage/percentage graphs) + dedicated Settings & Advanced tab (custom stop/start hysteresis sliders, silent tray boot, elevation helper, diagnostics export)
+- Start minimized to Windows system tray (`--minimized`) with dynamic color-coded percentage tray icon and single-instance wakeup
+- Smart Travel Mode: one-click temporary 100% top-up that automatically restores your 80% health limit when AC power is unplugged
+- Real-time hardware telemetry: charger input (+W), discharge drain (-W), pack voltage (V), design vs full capacity (Wh), cycle count, and Windows `powercfg /batteryreport` export
+- Native Windows 11 Dark & Light theme adapting automatically to system theme
+- Lightweight (< 20 MB RAM), zero ads, zero user accounts, zero app telemetry
+
+## Supported Laptop Manufacturers
+- HP: `root\HP\InstrumentedBIOS` (Battery Health Manager & legacy Battery Care Function — 80%, 85%, 100%)
+- Lenovo ThinkPad: `\\.\IBMPmDrv` IOCTLs + `PWRMGRV` registry persistence (custom 40%–100% limits, single & dual battery)
+- Lenovo IdeaPad / Legion / Yoga / ThinkBook: `\\.\EnergyDrv` Conservation Mode (Vantage-free)
+- ASUS (ROG, TUF, ZenBook, VivoBook): `\\.\ATKACPI` (G-Helper protocol) + `AsusAtkWmi_WMNB` (custom 40%–100% limits)
+- Dell (XPS, Latitude, Precision, Inspiron): `root\dcim\sysman` `DCIM_BIOSService` (Custom Start/Stop 55%–100%, Primarily AC Use, Adaptive, Standard)
+- Acer (Swift, Aspire, Nitro, Predator): `root\wmi:BatteryControl` (80% / 100%)
+- Samsung (Galaxy Book): Battery Life Extender (80%, 85%, 100%)
+- Microsoft Surface: Surface UEFI Battery Limit (`root\surface`, 50% / 80% / 100%)
+- LG Gram: LG Battery Care (80% / 100%)
+- All Other Windows Laptops: Persistent Smart Alert Monitor with Windows tray notifications and optional chime
+
+## Installation
+1. Download `ChargeHold-Setup-v1.5.0.exe` (Windows Installer with optional minimized startup) or `ChargeHold.exe` (standalone portable single-file executable) from https://github.com/softwarebrotherhood/ChargeHold/releases/latest.
+2. Verify file integrity using the accompanying `SHA256SUMS.txt`.
+3. Run on Windows 10 or Windows 11 (x64). Administrator rights are recommended for BIOS/EC firmware writes.
