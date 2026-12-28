@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Management;
+using System.Text.Json;
 using ChargeHold.Core.Interfaces;
 using ChargeHold.Core.Models;
 using ChargeHold.Core.Providers;
@@ -12,6 +13,8 @@ public class BatteryManager : IDisposable
     private CancellationTokenSource _cts = new();
     private Task? _monitorTask;
 
+    public AppSettingsService SettingsService { get; }
+    public AppSettings Settings { get; private set; }
     public IBatteryProvider ActiveProvider { get; private set; }
     public BatterySnapshot CurrentSnapshot { get; private set; }
     public bool IsHardwareControlled => ActiveProvider.Vendor != VendorType.Generic;
@@ -23,17 +26,45 @@ public class BatteryManager : IDisposable
     public event Action<string>? AlertTriggered;
     public event Action<bool>? TravelModeStateChanged;
 
-    public bool IsTravelModeActive { get; private set; }
-    public int TravelRestoreThreshold { get; private set; } = 80;
+    public bool IsTravelModeActive
+    {
+        get => Settings.IsTravelModeActive;
+        private set
+        {
+            if (Settings.IsTravelModeActive != value)
+            {
+                Settings.IsTravelModeActive = value;
+                SettingsService.Save(Settings);
+            }
+        }
+    }
+
+    public int TravelRestoreThreshold
+    {
+        get => Settings.TravelRestoreThreshold;
+        private set
+        {
+            Settings.TravelRestoreThreshold = Math.Clamp(value, 40, 95);
+            SettingsService.Save(Settings);
+        }
+    }
+
     public BatteryTelemetryService TelemetryService { get; } = new();
 
     private bool _alertFiredForCurrentCycle = false;
 
-    public BatteryManager()
+    public BatteryManager(AppSettingsService? settingsService = null)
     {
+        SettingsService = settingsService ?? new AppSettingsService();
+        Settings = SettingsService.Load();
+
         DetectHardware();
         ActiveProvider = ResolveProvider();
-        CurrentSnapshot = WindowsBatteryReader.ReadSnapshot();
+        CurrentSnapshot = WindowsBatteryReader.ReadSnapshot(
+            Settings.SavedThresholdPercentage,
+            ActiveProvider.SupportedThresholds.FirstOrDefault(t => t.Percentage == Settings.SavedThresholdPercentage)?.Label ?? $"{Settings.SavedThresholdPercentage}%",
+            Settings.SavedStartThresholdPercentage,
+            IsHardwareControlled);
         TelemetryService.RecordSnapshot(CurrentSnapshot);
     }
 
@@ -44,8 +75,8 @@ public class BatteryManager : IDisposable
             using var searcher = new ManagementObjectSearcher("root\\CIMV2", "SELECT Manufacturer, Model FROM Win32_ComputerSystem");
             foreach (ManagementObject obj in searcher.Get())
             {
-                MachineManufacturer = obj["Manufacturer"]?.ToString() ?? "Unknown";
-                MachineModel = obj["Model"]?.ToString() ?? "PC";
+                MachineManufacturer = obj["Manufacturer"]?.ToString()?.Trim() ?? "Unknown";
+                MachineModel = obj["Model"]?.ToString()?.Trim() ?? "PC";
                 break;
             }
         }
@@ -58,6 +89,7 @@ public class BatteryManager : IDisposable
     private IBatteryProvider ResolveProvider()
     {
         string mfg = MachineManufacturer.ToUpperInvariant();
+        string model = MachineModel.ToUpperInvariant();
 
         if (mfg.Contains("HP") || mfg.Contains("HEWLETT"))
         {
@@ -67,13 +99,13 @@ public class BatteryManager : IDisposable
 
         if (mfg.Contains("ASUS") || mfg.Contains("ASUSTEK"))
         {
-            var asus = new AsusBatteryProvider();
+            var asus = new AsusBatteryProvider(Settings.SavedThresholdPercentage);
             if (asus.IsSupported) return asus;
         }
 
-        if (mfg.Contains("LENOVO"))
+        if (mfg.Contains("LENOVO") || model.Contains("THINKPAD") || model.Contains("IDEAPAD") || model.Contains("LEGION"))
         {
-            var lenovo = new LenovoBatteryProvider();
+            var lenovo = new LenovoBatteryProvider(Settings.SavedThresholdPercentage, Settings.SavedStartThresholdPercentage);
             if (lenovo.IsSupported) return lenovo;
         }
 
@@ -89,7 +121,7 @@ public class BatteryManager : IDisposable
             if (acer.IsSupported) return acer;
         }
 
-        if (mfg.Contains("SURFACE") || MachineModel.ToUpperInvariant().Contains("SURFACE") || mfg.Contains("MICROSOFT"))
+        if (mfg.Contains("SURFACE") || model.Contains("SURFACE") || mfg.Contains("MICROSOFT"))
         {
             var surface = new SurfaceBatteryProvider();
             if (surface.IsSupported) return surface;
@@ -101,9 +133,31 @@ public class BatteryManager : IDisposable
             if (lg.IsSupported) return lg;
         }
 
-        // Generic fallback if no specific hardware provider matches or is supported
-        return new GenericFallbackProvider();
+        if (mfg.Contains("SAMSUNG"))
+        {
+            var samsung = new SamsungBatteryProvider();
+            if (samsung.IsSupported) return samsung;
+        }
+
+        // Cross-probe drivers in case of OEM rebrands / custom SMBIOS strings
+        var probeAsus = new AsusBatteryProvider(Settings.SavedThresholdPercentage);
+        if (probeAsus.IsSupported) return probeAsus;
+
+        var probeLenovo = new LenovoBatteryProvider(Settings.SavedThresholdPercentage, Settings.SavedStartThresholdPercentage);
+        if (probeLenovo.IsSupported) return probeLenovo;
+
+        // Honest software alert fallback with persisted user threshold (fixes GitHub Issue #2!)
+        return new GenericFallbackProvider(Settings.SavedThresholdPercentage);
     }
+
+    public void RedetectHardware()
+    {
+        WindowsBatteryReader.ClearCache();
+        DetectHardware();
+        ActiveProvider = ResolveProvider();
+    }
+
+    public void SaveSettings() => SettingsService.Save(Settings);
 
     public void StartMonitoring()
     {
@@ -140,31 +194,48 @@ public class BatteryManager : IDisposable
         // Check for Travel Mode auto-revert upon unplugging AC
         if (IsTravelModeActive && !snapshot.IsPluggedIn)
         {
+            int restoreTarget = TravelRestoreThreshold;
             IsTravelModeActive = false;
             TravelModeStateChanged?.Invoke(false);
-            int restoreTarget = TravelRestoreThreshold;
             _ = Task.Run(async () =>
             {
-                await SetThresholdAsync(restoreTarget);
+                await SetThresholdAsync(restoreTarget, Settings.SavedStartThresholdPercentage, Settings.BatteryTargetIndex);
                 AlertTriggered?.Invoke($"Travel Mode complete: Charger disconnected. Restored {restoreTarget}% battery health limit.");
             });
         }
 
-        // Check for alert conditions in fallback mode
-        if (!IsHardwareControlled && snapshot.IsPluggedIn && snapshot.ChargePercentage >= snapshot.CurrentThresholdPercentage)
+        // Check for alert conditions in fallback mode (supports dual batteries via target index)
+        if (!IsHardwareControlled && snapshot.IsPluggedIn)
         {
-            if (!_alertFiredForCurrentCycle)
+            int monitoredPercent = GetMonitoredPercentage(snapshot, Settings.BatteryTargetIndex);
+            if (monitoredPercent >= snapshot.CurrentThresholdPercentage)
             {
-                _alertFiredForCurrentCycle = true;
-                AlertTriggered?.Invoke($"Battery reached {snapshot.ChargePercentage}%! Unplug charger to preserve lifespan.");
+                if (!_alertFiredForCurrentCycle)
+                {
+                    _alertFiredForCurrentCycle = true;
+                    AlertTriggered?.Invoke($"Battery reached {monitoredPercent}% (limit: {snapshot.CurrentThresholdPercentage}%). Unplug charger to preserve lifespan.");
+                }
+            }
+            else if (monitoredPercent < snapshot.CurrentThresholdPercentage - 5)
+            {
+                _alertFiredForCurrentCycle = false;
             }
         }
-        else if (!snapshot.IsPluggedIn || snapshot.ChargePercentage < snapshot.CurrentThresholdPercentage - 5)
+        else if (!snapshot.IsPluggedIn)
         {
             _alertFiredForCurrentCycle = false;
         }
 
         return snapshot;
+    }
+
+    public static int GetMonitoredPercentage(BatterySnapshot snapshot, int batteryTargetIndex)
+    {
+        if (batteryTargetIndex > 0 && snapshot.Batteries.Count >= batteryTargetIndex)
+        {
+            return snapshot.Batteries[batteryTargetIndex - 1].ChargePercentage;
+        }
+        return snapshot.ChargePercentage;
     }
 
     public async Task<bool> ActivateTravelModeAsync()
@@ -175,10 +246,10 @@ public class BatteryManager : IDisposable
         }
         else
         {
-            TravelRestoreThreshold = 80;
+            TravelRestoreThreshold = Settings.SavedThresholdPercentage < 100 ? Settings.SavedThresholdPercentage : 80;
         }
 
-        bool success = await SetThresholdAsync(100);
+        bool success = await SetThresholdAsync(100, null, Settings.BatteryTargetIndex);
         if (success)
         {
             IsTravelModeActive = true;
@@ -189,7 +260,7 @@ public class BatteryManager : IDisposable
 
     public async Task<bool> CancelTravelModeAsync()
     {
-        bool success = await SetThresholdAsync(TravelRestoreThreshold);
+        bool success = await SetThresholdAsync(TravelRestoreThreshold, Settings.SavedStartThresholdPercentage, Settings.BatteryTargetIndex);
         if (success)
         {
             IsTravelModeActive = false;
@@ -198,30 +269,82 @@ public class BatteryManager : IDisposable
         return success;
     }
 
-    public async Task<bool> SetThresholdAsync(int percentage)
+    public Task<bool> SetThresholdAsync(int percentage)
+        => SetThresholdAsync(percentage, null, Settings.BatteryTargetIndex);
+
+    public async Task<bool> SetThresholdAsync(int stopPercentage, int? startPercentage, int batteryIndex = 0)
     {
-        if (percentage < 100 && IsTravelModeActive)
+        if (stopPercentage < 100 && IsTravelModeActive)
         {
             IsTravelModeActive = false;
             TravelModeStateChanged?.Invoke(false);
         }
 
-        bool success = await ActiveProvider.SetThresholdAsync(percentage).ConfigureAwait(false);
+        bool success = await ActiveProvider.SetThresholdAsync(stopPercentage, startPercentage, batteryIndex).ConfigureAwait(false);
         if (success)
         {
-            var opt = ActiveProvider.SupportedThresholds.FirstOrDefault(t => t.Percentage == percentage);
-            string modeLabel = opt?.Label ?? $"{percentage}%";
+            Settings.SavedThresholdPercentage = stopPercentage;
+            if (startPercentage.HasValue)
+            {
+                Settings.SavedStartThresholdPercentage = startPercentage.Value;
+            }
+            Settings.BatteryTargetIndex = batteryIndex;
+            SettingsService.Save(Settings);
+
+            var opt = ActiveProvider.SupportedThresholds.FirstOrDefault(t => t.Percentage == stopPercentage);
+            string modeLabel = opt?.Label ?? (IsHardwareControlled ? $"Custom Limit ({stopPercentage}%)" : $"Alert at {stopPercentage}%");
 
             CurrentSnapshot = CurrentSnapshot with
             {
-                CurrentThresholdPercentage = percentage,
+                CurrentThresholdPercentage = stopPercentage,
+                StartThresholdPercentage = startPercentage ?? Settings.SavedStartThresholdPercentage,
                 ActiveModeLabel = modeLabel
             };
 
-            ThresholdChanged?.Invoke(percentage, modeLabel);
+            ThresholdChanged?.Invoke(stopPercentage, modeLabel);
             SnapshotUpdated?.Invoke(CurrentSnapshot);
         }
         return success;
+    }
+
+    public string ExportSanitizedDiagnosticsJson()
+    {
+        var payload = new
+        {
+            App = "ChargeHold",
+            Version = "1.5.0",
+            TimestampUtc = DateTime.UtcNow.ToString("O"),
+            IsAdministrator = AutoStartService.IsAdministrator(),
+            MachineManufacturer,
+            MachineModel,
+            Provider = ActiveProvider.ProviderName,
+            Vendor = ActiveProvider.Vendor.ToString(),
+            IsHardwareControlled,
+            SupportsCustomThreshold = ActiveProvider.SupportsCustomThreshold,
+            SupportsDualBattery = ActiveProvider.SupportsDualBattery,
+            BatteryCount = CurrentSnapshot.Batteries.Count,
+            CombinedChargePercent = CurrentSnapshot.ChargePercentage,
+            CombinedHealthPercent = CurrentSnapshot.HealthPercentage,
+            RateWatts = CurrentSnapshot.RateWatts,
+            VoltageVolts = CurrentSnapshot.VoltageVolts,
+            ActiveThreshold = CurrentSnapshot.CurrentThresholdPercentage,
+            Batteries = CurrentSnapshot.Batteries.Select(b => new
+            {
+                b.Index,
+                b.Name,
+                b.ChargePercentage,
+                b.HealthPercentage,
+                b.DesignCapacityMWh,
+                b.FullChargeCapacityMWh,
+                b.CycleCount,
+                b.VoltageVolts,
+                b.RateWatts,
+                b.IsCharging,
+                b.IsDischarging
+            })
+        };
+
+        return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
     }
 
     public void Dispose()

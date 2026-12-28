@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Security.Principal;
 using Microsoft.Win32;
 
 namespace ChargeHold.Core.Services;
@@ -7,6 +9,7 @@ public static class AutoStartService
     private const string AppName = "ChargeHold";
     private const string LegacyAppName = "ChargeGate";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    public const string MinimizedArgument = "--minimized";
 
     public static bool IsAutoStartEnabled()
     {
@@ -21,7 +24,21 @@ public static class AutoStartService
         }
     }
 
-    public static bool SetAutoStart(bool enable)
+    public static bool IsAutoStartMinimized()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, false);
+            string? val = key?.GetValue(AppName)?.ToString();
+            return !string.IsNullOrEmpty(val) && val.Contains(MinimizedArgument, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool SetAutoStart(bool enable, bool startMinimized = false)
     {
         try
         {
@@ -39,7 +56,10 @@ public static class AutoStartService
                 string? exePath = Environment.ProcessPath;
                 if (!string.IsNullOrEmpty(exePath))
                 {
-                    key.SetValue(AppName, $"\"{exePath}\"");
+                    string command = startMinimized
+                        ? $"\"{exePath}\" {MinimizedArgument}"
+                        : $"\"{exePath}\"";
+                    key.SetValue(AppName, command);
                     return true;
                 }
             }
@@ -58,5 +78,43 @@ public static class AutoStartService
         }
 
         return false;
+    }
+
+    public static bool IsAdministrator()
+    {
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            return principal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool RestartAsAdministrator(string? arguments = null)
+    {
+        try
+        {
+            string? exePath = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exePath)) return false;
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = exePath,
+                Arguments = arguments ?? string.Empty,
+                UseShellExecute = true,
+                Verb = "runas"
+            };
+
+            Process.Start(psi);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

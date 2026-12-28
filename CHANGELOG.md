@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - 2026-12-28
+
+### Added
+- **Dashboard & Settings Redesign:** Clean Dashboard for everyday presets, Travel Mode, and live power graph, plus a dedicated **Settings & Advanced** tab for startup options, custom thresholds, and diagnostics.
+- **Start Minimized to System Tray (#1):** Added option to launch silently in the system tray at Windows startup (`--minimized`).
+- **Dual-Battery Support (#3):** Detects and displays multiple batteries (e.g., ThinkPad T440/T480) with per-pack stats and target selection (Battery 1, Battery 2, or Both).
+- **Persistent Settings (#2):** Charge limit, theme, startup preferences, and Travel Mode restore state now persist across restarts.
+- **Expanded Laptop Compatibility:**
+  - **Lenovo:** ThinkPad `IBMPmDrv` + `PWRMGRV` (single & dual batteries) and IdeaPad/Legion/Yoga `EnergyDrv` Conservation Mode.
+  - **ASUS:** Direct `ATKACPI` control (40%–100%) and fixed WMI fallback.
+  - **Dell:** `DCIM_BIOSService` custom start/stop thresholds (55%–100%) and AC/Adaptive modes.
+  - **Acer:** `root\wmi:BatteryControl` 80% health limit.
+  - **HP:** Added legacy Battery Care Function support alongside Battery Health Manager.
+  - **Samsung:** Galaxy Book Battery Life Extender (80%/85%/100%).
+- **New Windows App Icon:** High-contrast multi-resolution icon (16px–256px) for sharper Taskbar, Explorer, and Start Menu rendering.
+- **Single-Instance Support:** Re-launching ChargeHold restores the existing tray window instead of opening duplicates.
+
+### Fixed
+- Fixed charging wattage (`+W`) reading when `DischargeRate` reports `0`.
+- Fixed tray icon GDI handle leak and tray right-click quick-limit actions.
+- Fixed graph gridlines/crosshair contrast in Light Mode and real X-axis timestamps.
+- Replaced blocking modal popups with an in-app notification banner and real tray alert notifications.
+
 ## [1.4.1] - 2026-12-19
 
 ### Changed

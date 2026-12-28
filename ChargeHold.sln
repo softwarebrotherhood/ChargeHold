@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChargeHold.UI", "src\Charge
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChargeHold.Core", "src\ChargeHold.Core\ChargeHold.Core.csproj", "{5FC5C3DC-CCB0-4F69-A9A5-E6AE13DCD9E9}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChargeHold.Tests", "tests\ChargeHold.Tests\ChargeHold.Tests.csproj", "{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +47,18 @@ Global
 		{5FC5C3DC-CCB0-4F69-A9A5-E6AE13DCD9E9}.Release|x64.Build.0 = Release|Any CPU
 		{5FC5C3DC-CCB0-4F69-A9A5-E6AE13DCD9E9}.Release|x86.ActiveCfg = Release|Any CPU
 		{5FC5C3DC-CCB0-4F69-A9A5-E6AE13DCD9E9}.Release|x86.Build.0 = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|x64.Build.0 = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Debug|x86.Build.0 = Debug|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|x64.ActiveCfg = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|x64.Build.0 = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|x86.ActiveCfg = Release|Any CPU
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +66,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{4260D6D3-B54C-4AC5-A664-0811BFB19788} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5FC5C3DC-CCB0-4F69-A9A5-E6AE13DCD9E9} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{6B3F7B3C-4DCE-4602-8D1A-F7E3CCBCACF4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

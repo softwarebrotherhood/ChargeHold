@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using ChargeHold.Core.Models;
+using Wpf.Ui.Appearance;
 
 namespace ChargeHold.UI.Controls;
 
@@ -70,6 +71,18 @@ public class BatteryGraphControl : FrameworkElement
         InvalidateVisual();
     }
 
+    private static bool IsLightTheme()
+    {
+        try
+        {
+            return ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc);
@@ -79,11 +92,11 @@ public class BatteryGraphControl : FrameworkElement
 
         if (width <= 60 || height <= 40) return;
 
+        bool lightTheme = IsLightTheme();
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         var typeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var boldTypeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
-        // Chart Area Padding
         double marginLeft = 44;
         double marginRight = 16;
         double marginTop = 18;
@@ -92,10 +105,15 @@ public class BatteryGraphControl : FrameworkElement
         double plotW = Math.Max(10, width - marginLeft - marginRight);
         double plotH = Math.Max(10, height - marginTop - marginBottom);
 
-        // Grid brush and text brush
-        var textBrush = new SolidColorBrush(Color.FromArgb(160, 160, 160, 160));
+        // Theme-aware brushes (FIXED: Light theme visibility!)
+        var textBrush = new SolidColorBrush(lightTheme
+            ? Color.FromArgb(190, 71, 85, 105)
+            : Color.FromArgb(180, 180, 188, 200));
         textBrush.Freeze();
-        var subtleGridPen = new Pen(new SolidColorBrush(Color.FromArgb(35, 255, 255, 255)), 1);
+
+        var subtleGridPen = new Pen(new SolidColorBrush(lightTheme
+            ? Color.FromArgb(30, 15, 23, 42)
+            : Color.FromArgb(32, 255, 255, 255)), 1);
         subtleGridPen.Freeze();
 
         var pointsList = Points?.ToList() ?? new List<BatteryTelemetryPoint>();
@@ -107,9 +125,7 @@ public class BatteryGraphControl : FrameworkElement
             return;
         }
 
-        bool isWattsMode = GraphMode == "Watts";
-
-        if (isWattsMode)
+        if (GraphMode == "Watts")
         {
             RenderWattsMode(dc, pointsList, marginLeft, marginTop, plotW, plotH, dpi, typeface, boldTypeface, textBrush, subtleGridPen);
         }
@@ -118,10 +134,9 @@ public class BatteryGraphControl : FrameworkElement
             RenderPercentageMode(dc, pointsList, marginLeft, marginTop, plotW, plotH, dpi, typeface, boldTypeface, textBrush, subtleGridPen);
         }
 
-        // Render Hover Tooltip if cursor is inside plot area
         if (_hoverPoint.HasValue && _hoverTelemetry != null && _hoverPoint.Value.X >= marginLeft && _hoverPoint.Value.X <= marginLeft + plotW)
         {
-            RenderHoverTooltip(dc, _hoverPoint.Value, _hoverTelemetry, marginLeft, plotW, plotH, marginTop, dpi, boldTypeface, textBrush);
+            RenderHoverTooltip(dc, _hoverPoint.Value, _hoverTelemetry, marginLeft, plotW, plotH, marginTop, dpi, boldTypeface, lightTheme);
         }
     }
 
@@ -129,7 +144,6 @@ public class BatteryGraphControl : FrameworkElement
         double left, double top, double w, double h, double dpi,
         Typeface tf, Typeface boldTf, Brush textBrush, Pen gridPen)
     {
-        // 1. Determine dynamic Y range for Watts
         double maxW = 35.0;
         double minW = -25.0;
 
@@ -140,22 +154,18 @@ public class BatteryGraphControl : FrameworkElement
         }
 
         double range = Math.Max(20.0, maxW - minW);
-        double zeroY = top + ((maxW - 0) / range) * h;
-        zeroY = Math.Clamp(zeroY, top, top + h);
+        double zeroY = Math.Clamp(top + ((maxW - 0) / range) * h, top, top + h);
 
-        // 2. Horizontal Gridlines & Y-Axis Labels
-        var zeroPen = new Pen(new SolidColorBrush(Color.FromArgb(90, 16, 185, 129)), 1.5)
+        var zeroPen = new Pen(new SolidColorBrush(Color.FromArgb(110, 16, 185, 129)), 1.4)
         {
             DashStyle = DashStyles.Dash
         };
         zeroPen.Freeze();
 
-        // 0 W Passthrough Line
         dc.DrawLine(zeroPen, new Point(left, zeroY), new Point(left + w, zeroY));
         var zeroText = new FormattedText("0 W", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9.5, textBrush, dpi);
         dc.DrawText(zeroText, new Point(left - zeroText.Width - 6, zeroY - 6));
 
-        // +Top Grid Line
         double topWatts = Math.Round(maxW / 10.0) * 10.0;
         double topGridY = top + ((maxW - topWatts) / range) * h;
         if (topGridY > top && Math.Abs(topGridY - zeroY) > 20)
@@ -165,7 +175,6 @@ public class BatteryGraphControl : FrameworkElement
             dc.DrawText(topText, new Point(left - topText.Width - 6, topGridY - 6));
         }
 
-        // -Bottom Grid Line (Drain)
         double botWatts = Math.Round(minW / 10.0) * 10.0;
         double botGridY = top + ((maxW - botWatts) / range) * h;
         if (botGridY < top + h && Math.Abs(botGridY - zeroY) > 20)
@@ -175,7 +184,6 @@ public class BatteryGraphControl : FrameworkElement
             dc.DrawText(botText, new Point(left - botText.Width - 6, botGridY - 6));
         }
 
-        // 3. Compute screen points
         int count = pts.Count;
         var screenCoords = new Point[count];
         for (int i = 0; i < count; i++)
@@ -185,24 +193,8 @@ public class BatteryGraphControl : FrameworkElement
             screenCoords[i] = new Point(px, Math.Clamp(py, top, top + h));
         }
 
-        // Track closest point to cursor
-        if (_hoverPoint.HasValue)
-        {
-            int closestIdx = 0;
-            double minDistance = double.MaxValue;
-            for (int i = 0; i < count; i++)
-            {
-                double dist = Math.Abs(screenCoords[i].X - _hoverPoint.Value.X);
-                if (dist < minDistance)
-                {
-                    minDistance = dist;
-                    closestIdx = i;
-                }
-            }
-            _hoverTelemetry = pts[closestIdx];
-        }
+        UpdateHoverSelection(pts, screenCoords);
 
-        // 4. Draw Filled Gradient Area under curve
         var fillGeometry = new StreamGeometry();
         using (var ctx = fillGeometry.Open())
         {
@@ -216,28 +208,23 @@ public class BatteryGraphControl : FrameworkElement
         fillGeometry.Freeze();
 
         var areaBrush = new LinearGradientBrush(
-            Color.FromArgb(60, 16, 185, 129), // Emerald
-            Color.FromArgb(15, 245, 158, 11), // Amber
+            Color.FromArgb(65, 16, 185, 129),
+            Color.FromArgb(20, 245, 158, 11),
             new Point(0, 0),
             new Point(0, 1));
         areaBrush.Freeze();
         dc.DrawGeometry(areaBrush, null, fillGeometry);
 
-        // 5. Draw Curve Line
-        var linePen = new Pen(new SolidColorBrush(Color.FromRgb(16, 185, 129)), 2);
-        linePen.Freeze();
+        var greenPen = new Pen(new SolidColorBrush(Color.FromRgb(16, 185, 129)), 2);
+        greenPen.Freeze();
+        var amberPen = new Pen(new SolidColorBrush(Color.FromRgb(245, 158, 11)), 2);
+        amberPen.Freeze();
+
         for (int i = 0; i < count - 1; i++)
         {
-            var p1 = screenCoords[i];
-            var p2 = screenCoords[i + 1];
-            // If discharging, tint amber/orange
-            Color segColor = pts[i + 1].RateWatts < 0 ? Color.FromRgb(245, 158, 11) : Color.FromRgb(16, 185, 129);
-            var segPen = new Pen(new SolidColorBrush(segColor), 2);
-            segPen.Freeze();
-            dc.DrawLine(segPen, p1, p2);
+            dc.DrawLine(pts[i + 1].RateWatts < 0 ? amberPen : greenPen, screenCoords[i], screenCoords[i + 1]);
         }
 
-        // 6. Draw Current Live Dot
         var lastPt = screenCoords[count - 1];
         Color dotColor = pts[count - 1].RateWatts < 0 ? Color.FromRgb(245, 158, 11) : Color.FromRgb(16, 185, 129);
         var haloBrush = new SolidColorBrush(Color.FromArgb(60, dotColor.R, dotColor.G, dotColor.B));
@@ -248,15 +235,13 @@ public class BatteryGraphControl : FrameworkElement
         dc.DrawEllipse(haloBrush, null, lastPt, 6, 6);
         dc.DrawEllipse(dotBrush, null, lastPt, 3.5, 3.5);
 
-        // 7. X-Axis Time Markers
-        DrawTimeMarkers(dc, left, top + h, w, tf, textBrush, dpi);
+        DrawTimeMarkers(dc, pts, left, top + h, w, tf, textBrush, dpi);
     }
 
     private void RenderPercentageMode(DrawingContext dc, List<BatteryTelemetryPoint> pts,
         double left, double top, double w, double h, double dpi,
         Typeface tf, Typeface boldTf, Brush textBrush, Pen gridPen)
     {
-        // 1. Gridlines at 100%, 75%, 50%, 25%, 0%
         int[] gridPercentages = { 100, 75, 50, 25 };
         foreach (int p in gridPercentages)
         {
@@ -266,23 +251,23 @@ public class BatteryGraphControl : FrameworkElement
             dc.DrawText(pText, new Point(left - pText.Width - 6, gy - 6));
         }
 
-        // 2. Active Threshold Dashed Line (e.g. 80%)
         if (ThresholdPercentage > 0 && ThresholdPercentage <= 100)
         {
             double thY = top + ((100.0 - ThresholdPercentage) / 100.0) * h;
-            var thPen = new Pen(new SolidColorBrush(Color.FromArgb(160, 16, 185, 129)), 1.5)
+            var thPen = new Pen(new SolidColorBrush(Color.FromArgb(165, 16, 185, 129)), 1.5)
             {
                 DashStyle = DashStyles.Dash
             };
             thPen.Freeze();
             dc.DrawLine(thPen, new Point(left, thY), new Point(left + w, thY));
 
-            var thText = new FormattedText($"{ThresholdPercentage}% Gate", CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight, boldTf, 9.5, new SolidColorBrush(Color.FromRgb(16, 185, 129)), dpi);
-            dc.DrawText(thText, new Point(left + w - thText.Width - 4, thY - 14));
+            var thBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+            thBrush.Freeze();
+            var thText = new FormattedText($"{ThresholdPercentage}% Limit", CultureInfo.InvariantCulture,
+                FlowDirection.LeftToRight, boldTf, 9.5, thBrush, dpi);
+            dc.DrawText(thText, new Point(left + w - thText.Width - 4, Math.Max(top - 2, thY - 14)));
         }
 
-        // 3. Compute screen points
         int count = pts.Count;
         var screenCoords = new Point[count];
         for (int i = 0; i < count; i++)
@@ -292,23 +277,8 @@ public class BatteryGraphControl : FrameworkElement
             screenCoords[i] = new Point(px, Math.Clamp(py, top, top + h));
         }
 
-        if (_hoverPoint.HasValue)
-        {
-            int closestIdx = 0;
-            double minDistance = double.MaxValue;
-            for (int i = 0; i < count; i++)
-            {
-                double dist = Math.Abs(screenCoords[i].X - _hoverPoint.Value.X);
-                if (dist < minDistance)
-                {
-                    minDistance = dist;
-                    closestIdx = i;
-                }
-            }
-            _hoverTelemetry = pts[closestIdx];
-        }
+        UpdateHoverSelection(pts, screenCoords);
 
-        // 4. Fill Area under Curve
         double botY = top + h;
         var fillGeometry = new StreamGeometry();
         using (var ctx = fillGeometry.Open())
@@ -324,13 +294,12 @@ public class BatteryGraphControl : FrameworkElement
 
         var areaBrush = new LinearGradientBrush(
             Color.FromArgb(70, 16, 185, 129),
-            Color.FromArgb(5, 16, 185, 129),
+            Color.FromArgb(6, 16, 185, 129),
             new Point(0, 0),
             new Point(0, 1));
         areaBrush.Freeze();
         dc.DrawGeometry(areaBrush, null, fillGeometry);
 
-        // 5. Draw Percentage Curve Line
         var linePen = new Pen(new SolidColorBrush(Color.FromRgb(16, 185, 129)), 2);
         linePen.Freeze();
         for (int i = 0; i < count - 1; i++)
@@ -338,7 +307,6 @@ public class BatteryGraphControl : FrameworkElement
             dc.DrawLine(linePen, screenCoords[i], screenCoords[i + 1]);
         }
 
-        // 6. Current Dot
         var lastPt = screenCoords[count - 1];
         var haloBrush = new SolidColorBrush(Color.FromArgb(60, 16, 185, 129));
         haloBrush.Freeze();
@@ -348,35 +316,57 @@ public class BatteryGraphControl : FrameworkElement
         dc.DrawEllipse(haloBrush, null, lastPt, 6, 6);
         dc.DrawEllipse(dotBrush, null, lastPt, 3.5, 3.5);
 
-        // 7. Time markers
-        DrawTimeMarkers(dc, left, top + h, w, tf, textBrush, dpi);
+        DrawTimeMarkers(dc, pts, left, top + h, w, tf, textBrush, dpi);
     }
 
-    private void DrawTimeMarkers(DrawingContext dc, double left, double y, double w,
+    private void UpdateHoverSelection(List<BatteryTelemetryPoint> pts, Point[] screenCoords)
+    {
+        if (!_hoverPoint.HasValue) return;
+        int closestIdx = 0;
+        double minDistance = double.MaxValue;
+        for (int i = 0; i < screenCoords.Length; i++)
+        {
+            double dist = Math.Abs(screenCoords[i].X - _hoverPoint.Value.X);
+            if (dist < minDistance)
+            {
+                minDistance = dist;
+                closestIdx = i;
+            }
+        }
+        _hoverTelemetry = pts[closestIdx];
+    }
+
+    private static void DrawTimeMarkers(DrawingContext dc, List<BatteryTelemetryPoint> pts, double left, double y, double w,
         Typeface tf, Brush textBrush, double dpi)
     {
-        var startText = new FormattedText("10m ago", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, textBrush, dpi);
+        // FIXED: Render actual sample timestamps instead of hardcoded "10m ago"
+        var firstTime = pts[0].Timestamp.ToLocalTime();
+        var midTime = pts[pts.Count / 2].Timestamp.ToLocalTime();
+        var span = pts[^1].Timestamp - pts[0].Timestamp;
+        string fmt = span.TotalMinutes < 3 ? "HH:mm:ss" : "HH:mm";
+
+        var startText = new FormattedText(firstTime.ToString(fmt), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, textBrush, dpi);
         dc.DrawText(startText, new Point(left, y + 4));
 
-        var midText = new FormattedText("5m ago", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, textBrush, dpi);
+        var midText = new FormattedText(midTime.ToString(fmt), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, textBrush, dpi);
         dc.DrawText(midText, new Point(left + (w - midText.Width) / 2, y + 4));
 
         var nowText = new FormattedText("Now", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, textBrush, dpi);
         dc.DrawText(nowText, new Point(left + w - nowText.Width, y + 4));
     }
 
-    private void RenderHoverTooltip(DrawingContext dc, Point mousePos, BatteryTelemetryPoint p,
-        double left, double plotW, double plotH, double top, double dpi, Typeface boldTf, Brush textBrush)
+    private static void RenderHoverTooltip(DrawingContext dc, Point mousePos, BatteryTelemetryPoint p,
+        double left, double plotW, double plotH, double top, double dpi, Typeface boldTf, bool lightTheme)
     {
-        // Draw vertical crosshair line
-        var crossPen = new Pen(new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)), 1)
+        var crossPen = new Pen(new SolidColorBrush(lightTheme
+            ? Color.FromArgb(110, 15, 23, 42)
+            : Color.FromArgb(100, 255, 255, 255)), 1)
         {
             DashStyle = DashStyles.Dash
         };
         crossPen.Freeze();
         dc.DrawLine(crossPen, new Point(mousePos.X, top), new Point(mousePos.X, top + plotH));
 
-        // Format tooltip label
         string rateStr = p.RateWatts > 0 ? $"+{p.RateWatts:F1}W" : $"{p.RateWatts:F1}W";
         string timeStr = p.Timestamp.ToLocalTime().ToString("HH:mm:ss");
         string tip = $"{timeStr} • {p.Percentage}% • {rateStr}";
@@ -389,9 +379,9 @@ public class BatteryGraphControl : FrameworkElement
         double tipX = Math.Clamp(mousePos.X - tipW / 2, left, left + plotW - tipW);
         double tipY = top + 4;
 
-        var tipBg = new SolidColorBrush(Color.FromArgb(220, 24, 24, 27));
+        var tipBg = new SolidColorBrush(Color.FromArgb(230, 15, 23, 42));
         tipBg.Freeze();
-        var tipBorder = new Pen(new SolidColorBrush(Color.FromArgb(120, 16, 185, 129)), 1);
+        var tipBorder = new Pen(new SolidColorBrush(Color.FromArgb(150, 16, 185, 129)), 1);
         tipBorder.Freeze();
 
         dc.DrawRoundedRectangle(tipBg, tipBorder, new Rect(tipX, tipY, tipW, tipH), 6, 6);

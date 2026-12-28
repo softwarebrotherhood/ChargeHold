@@ -1,93 +1,97 @@
-# ChargeHold — Universal Battery Threshold Limiter
+<div align="center">
+  <img src="docs/assets/icon.png" alt="ChargeHold Logo" width="88" height="88" />
+  <h1>ChargeHold — Universal Laptop Battery Charge Limiter for Windows</h1>
+  <p>
+    <strong>Free, open-source Windows 10 &amp; Windows 11 utility to cap laptop battery charging at 80% directly in BIOS/EC firmware — without manufacturer bloatware.</strong>
+  </p>
 
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-10b981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://softwarebrotherhood.github.io/ChargeHold/)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20SoftwareBrotherhood-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/softwarebrotherhood)
-[![Release](https://img.shields.io/badge/Version-v1.4.1-blue.svg?style=for-the-badge)](CHANGELOG.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![.NET 9](https://img.shields.io/badge/.NET-9.0-purple.svg?style=for-the-badge)](https://dotnet.microsoft.com/)
+  <p>
+    <a href="https://github.com/softwarebrotherhood/ChargeHold/releases/latest"><img src="https://img.shields.io/github/v/release/softwarebrotherhood/ChargeHold?style=for-the-badge&color=10b981&label=Latest%20Release" alt="Latest Release" /></a>
+    <a href="https://github.com/softwarebrotherhood/ChargeHold/releases"><img src="https://img.shields.io/github/downloads/softwarebrotherhood/ChargeHold/total?style=for-the-badge&color=0078d4&label=Downloads" alt="Total Downloads" /></a>
+    <a href="https://softwarebrotherhood.github.io/ChargeHold/"><img src="https://img.shields.io/badge/Website-ChargeHold-10b981?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" /></a>
+    <a href="https://ko-fi.com/softwarebrotherhood"><img src="https://img.shields.io/badge/Donate-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Donate on Ko-fi" /></a>
+  </p>
+</div>
 
-**ChargeHold** is a lightweight, open-source battery charge threshold manager for Windows laptops, built with **.NET 9** and Windows 11 Fluent UI.
+---
 
-Prolonged battery exposure to 100% state-of-charge while plugged into wall power accelerates lithium battery degradation. ChargeHold interfaces directly with hardware ACPI and BIOS management controllers to stop charging at healthy thresholds (such as 80%), replacing heavy manufacturer bloatware.
+**ChargeHold** is a lightweight (< 20 MB RAM), zero-telemetry battery health manager for Windows laptops built with **.NET 9** and **Windows 11 Fluent UI**. Keeping a lithium-ion laptop battery constantly plugged in at 100% (4.20V+ per cell) accelerates chemical wear and battery swelling. ChargeHold communicates directly with your laptop's hardware ACPI/BIOS controller to cap charging at healthy thresholds (such as 80%) and run on **AC passthrough (0.0 W)** — replacing heavy OEM suites.
 
-👉 **Official Showcase Website**: [https://softwarebrotherhood.github.io/ChargeHold/](https://softwarebrotherhood.github.io/ChargeHold/)
+- **Download Latest Release (Installer & Portable `.exe`):** [github.com/softwarebrotherhood/ChargeHold/releases/latest](https://github.com/softwarebrotherhood/ChargeHold/releases/latest)
+- **Official Website & Interactive Preview:** [softwarebrotherhood.github.io/ChargeHold](https://softwarebrotherhood.github.io/ChargeHold/)
+
+---
+
+## Supported Laptop Brands & Hardware Control
+
+| Laptop Brand | Hardware Interface | Supported Limits | Notes |
+| :--- | :--- | :--- | :--- |
+| **HP** *(ProBook, EliteBook, ZBook, Pavilion, Envy)* | `root\HP\InstrumentedBIOS` | `80%`, `85%` (Adaptive), `100%` | Battery Health Manager & legacy Battery Care Function |
+| **Lenovo ThinkPad** *(T440, T480, X1, P-Series, etc.)* | `\\.\IBMPmDrv` + `PWRMGRV` | Custom `40%–100%` + Start Hysteresis | **Single & Dual-Battery (Power Bridge)** support, persists across reboots |
+| **Lenovo IdeaPad / Legion / Yoga / ThinkBook** | `\\.\EnergyDrv` (`AcpiVpc`) | Conservation (`60–80%`), `100%` | Works without Lenovo Vantage installed |
+| **ASUS** *(ROG, TUF, ZenBook, VivoBook)* | `\\.\ATKACPI` (G-Helper protocol) + WMNB | Custom `40%–100%` | Direct ACPI control without Armoury Crate / MyASUS |
+| **Dell** *(XPS, Latitude, Precision, Inspiron)* | `root\dcim\sysman` (`DCIM_BIOSService`) | Custom `55%–100%`, AC Use, Adaptive | Supports Dell Command \| Monitor custom start/stop thresholds |
+| **Acer** *(Swift, Aspire, Nitro, Predator)* | `root\wmi:BatteryControl` | `80%`, `100%` | Native Acer Care Center / AcerSense hardware cap |
+| **Samsung** *(Galaxy Book)* | Samsung Battery Life Extender | `80%`, `85%`, `100%` | Hardware protection mode |
+| **Microsoft Surface** | `root\surface` UEFI Limit | `50%`, `80%`, `100%` | Kiosk/dock & smart charging thresholds |
+| **LG Gram** | `root\WMI:LG_BatteryManagement` | `80%`, `100%` | LG Battery Care extender mode |
+| **All Other Windows Laptops** | Persistent Smart Alert Monitor | Custom `50%–100%` | Windows tray alerts & optional sound chime |
 
 ---
 
 ## Key Features
 
-- **Direct Hardware Control**: Controls battery charge thresholds directly via vendor ACPI/WMI without background bloatware.
-- **Multi-Vendor Architecture**:
-  - **HP**: Native BIOS setting interface via `root\HP\InstrumentedBIOS` (*Battery Health Manager*).
-  - **ASUS**: Direct WMNB `0x00120057` method invocation (*ASUS Battery Health Charging*).
-  - **Lenovo**: Supports IdeaPad, Legion (*Conservation Mode*), and ThinkPad threshold controls.
-  - **Dell**: Supports DCIM / Command battery charging profiles (`root\dcim\sysman`).
-  - **Acer**: Supports Acer Care Center WMI threshold registers.
-  - **Microsoft Surface**: Supports Surface UEFI Battery Limit mode (50% and 80%).
-  - **LG Gram**: Supports LG Control Center Battery Care mode.
-  - **Universal Fallback**: Active notification and audible alert monitor for laptops without BIOS-level gating.
-- **Battery Health Diagnostics Exporter**:
-  - One-click export of comprehensive Windows battery degradation history and discharge logs via `powercfg /batteryreport`.
-- **Smart Travel Mode (100% Top-Up)**:
-  - Temporarily charges to 100% for travel with one click.
-  - Automatically detects when you unplug your charger and seamlessly restores your 80% battery health protection limit in the BIOS.
-- **Hardware Telemetry Strip**:
-  - Real-time power rate in Watts ($W$): monitors charge speed, discharge rate, and AC passthrough ($0.0\text{ W}$).
-  - Live cell pack voltage ($V$) from ACPI smart battery registers.
-  - Hardware **Cycle Count** read directly from the battery gas gauge.
-- **Dynamic Taskbar System Tray Icon**:
-  - Renders the live battery percentage badge right next to the Windows clock with color-coded status rings.
-- **Zero-Latency Optimistic UI**:
-  - All hardware WMI operations execute asynchronously on background threads; presets switch instantaneously with zero interface lag.
-- **System Tray Integration**:
-  - Minimizes quietly to the tray on close, with double-click restore and quick preset toggles (80%, 100%, Travel Mode).
-- **Start with Windows**:
-  - Automatically launches in the background upon Windows login.
+- **Clean Dashboard + Settings & Advanced View:** Everyday charge presets, Travel Mode, and live telemetry graph upfront; custom sliders, hysteresis, dual-battery targeting, startup options, and diagnostics tucked neatly inside **Settings & Advanced**.
+- **Dual-Battery Support:** Detects both internal and external packs simultaneously (e.g., ThinkPad T440/T480), showing per-battery health & charge cards and independent target controls.
+- **Real-Time Power & Drain Graphs:** Hardware-accelerated vector graph showing charger input (`+W`), discharge drain (`-W`), `0.0 W` AC passthrough, cell voltage (`V`), and cycle counts.
+- **Smart Travel Mode (100% Top-Up):** Temporarily charges to 100% for travel and automatically restores your 80% health limit as soon as you unplug AC power.
+- **Start Minimized to System Tray:** Silent background boot (`--minimized`) with a color-coded live percentage ring in the Windows taskbar tray and single-instance wakeup.
+- **Native Dark & Light Fluent Theme:** Automatically adapts in real time to your Windows 10/11 system theme.
+- **100% Private & Lightweight:** Under 20 MB RAM, zero ads, zero accounts, zero telemetry, with verifiable `SHA256SUMS.txt` on every release.
 
 ---
 
-## Getting Started
+## Quick Install
 
-### Option 1: Standalone Portable Executable (No Install Required)
-Download the latest `ChargeHold-Setup-v1.4.1.exe` installer or `ChargeHold.exe` portable binary from [Releases](https://github.com/softwarebrotherhood/ChargeHold/releases).
+### Option 1: Windows Setup Installer or Portable `.exe` (Recommended)
+1. Download **`ChargeHold-Setup-v1.5.0.exe`** (Windows Installer with optional silent tray startup) or **`ChargeHold.exe`** (standalone portable binary) from [GitHub Releases](https://github.com/softwarebrotherhood/ChargeHold/releases/latest).
+2. Run as Administrator for BIOS/EC hardware threshold writes (or click **Restart as Admin** inside *Settings & Advanced*).
 
-### Option 2: Build From Source
+### Option 2: Build & Test From Source (.NET 9 SDK)
 ```powershell
-# Clone the repository
 git clone https://github.com/softwarebrotherhood/ChargeHold.git
 cd ChargeHold
 
-# Build the solution
-dotnet build
+# Build and run unit tests
+dotnet build ChargeHold.sln
+dotnet test ChargeHold.sln
 
-# Run the UI
+# Launch ChargeHold
 dotnet run --project src/ChargeHold.UI/ChargeHold.UI.csproj
 
-# Package Local Windows Installer (.exe) & Portable Binary
+# Package local Windows Installer (.exe) & Portable executable
 .\build-installer.ps1
-
-# Automate a New Release with Adapted Release Notes
-.\scripts\create-release.ps1 -Version 1.4.1
 ```
 
 ---
 
-## Releases & Packaging
-- **GitHub Actions Auto-Release:** Pushing a new version tag (`v*.*.*`) or pushing to `main` with a new version in `CHANGELOG.md` automatically compiles the standalone binary, packages the Inno Setup installer (`ChargeHold-Setup-v*.exe`), generates SHA-256 checksums, extracts version-adapted release notes from `CHANGELOG.md`, and publishes the GitHub Release.
-- **Local Helper:** Maintainers can run `.\scripts\create-release.ps1` to extract notes, build installers locally, and prepare/push tags in one step.
+## Frequently Asked Questions
+
+**Does limiting battery charge to 80% really extend laptop battery life?**  
+Yes. Lithium-ion batteries degrade fastest when held at 100% charge (~4.20V/cell) while warm on AC power. Capping at 80% (~4.05V/cell) switches power to AC passthrough and can extend usable cycle lifespan by 2–3×.
+
+**Will my charge limit persist after restarting Windows?**  
+Yes. Hardware thresholds are written directly to BIOS/EC NVRAM (and ThinkPad `PWRMGRV` registry keys), and all app preferences (including Smart Alert thresholds, theme, and Travel Mode restore limits) are persisted locally in `%LocalAppData%\ChargeHold\settings.json`.
+
+**My laptop isn't changing hardware limits — how do I report it?**  
+Open **Settings & Advanced → Copy Info** to copy a sanitized hardware summary (manufacturer, model, detected driver, battery count — no personal data) and open a [GitHub Issue](https://github.com/softwarebrotherhood/ChargeHold/issues).
 
 ---
 
-## Changelog
-See [CHANGELOG.md](CHANGELOG.md) for full release notes and version history.
+## Changelog & Support
 
----
+- See [CHANGELOG.md](CHANGELOG.md) for release history.
+- If **ChargeHold** helps protect your laptop battery, consider supporting independent open-source development:
 
-## Support & Donations
-
-ChargeHold is 100% free, ad-free, and independently maintained by **softwarebrotherhood**. If ChargeHold has helped preserve your laptop's battery lifespan, please consider supporting development on Ko-fi:
-
-[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/softwarebrotherhood)
-
-- **Donate via Ko-fi**: [https://ko-fi.com/softwarebrotherhood](https://ko-fi.com/softwarebrotherhood)
-- ⭐ Star the repository to help other laptop users discover the project!
+[![Donate on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/softwarebrotherhood)

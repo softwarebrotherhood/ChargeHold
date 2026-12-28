@@ -5,66 +5,62 @@ $srcImage = Join-Path $scriptDir "..\docs\assets\icon.png"
 $destIco = Join-Path $scriptDir "..\src\ChargeHold.UI\Resources\app.ico"
 $installerIco = Join-Path $scriptDir "..\installer\app.ico"
 
-# Load source image
+if (-not (Test-Path $srcImage)) {
+    throw "Source icon not found at $srcImage"
+}
+
 $bmp = [System.Drawing.Image]::FromFile($srcImage)
 
-# Save high-res PNG for web
-$bmp.Save($destPng, [System.Drawing.Imaging.ImageFormat]::Png)
-
-# Icon sizes
-$sizes = @(256, 128, 64, 48, 32, 16)
-$pngStreams = @()
+# Multi-resolution Windows icon sizes (16..64 + 128/256)
+$sizes = @(16, 24, 32, 48, 64, 128, 256)
+$streams = @()
 
 foreach ($s in $sizes) {
-    $resized = New-Object System.Drawing.Bitmap($s, $s)
+    $resized = New-Object System.Drawing.Bitmap($s, $s, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($resized)
     $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.Clear([System.Drawing.Color]::Transparent)
     $g.DrawImage($bmp, 0, 0, $s, $s)
     $g.Dispose()
 
     $ms = New-Object System.IO.MemoryStream
     $resized.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
     $resized.Dispose()
-    $pngStreams += $ms
+    $streams += $ms
 }
 
 $bmp.Dispose()
 
-# Build ICO binary
 $fs = [System.IO.File]::Create($destIco)
 $bw = New-Object System.IO.BinaryWriter($fs)
 
-# Header
-$bw.Write([UInt16]0)            # Reserved
-$bw.Write([UInt16]1)            # 1 = ICO
-$bw.Write([UInt16]$sizes.Count) # Image count
+$bw.Write([UInt16]0)
+$bw.Write([UInt16]1)
+$bw.Write([UInt16]$sizes.Count)
 
 $offset = 6 + ($sizes.Count * 16)
-
 for ($i = 0; $i -lt $sizes.Count; $i++) {
     $s = $sizes[$i]
     $w = if ($s -ge 256) { 0 } else { [byte]$s }
     $h = if ($s -ge 256) { 0 } else { [byte]$s }
-    $data = $pngStreams[$i].ToArray()
+    $data = $streams[$i].ToArray()
 
     $bw.Write([byte]$w)
     $bw.Write([byte]$h)
-    $bw.Write([byte]0)       # Color count
-    $bw.Write([byte]0)       # Reserved
-    $bw.Write([UInt16]1)     # Color planes
-    $bw.Write([UInt16]32)    # Bits per pixel
-    $bw.Write([UInt32]$data.Length) # Image size
-    $bw.Write([UInt32]$offset)      # Image offset
-
+    $bw.Write([byte]0)
+    $bw.Write([byte]0)
+    $bw.Write([UInt16]1)
+    $bw.Write([UInt16]32)
+    $bw.Write([UInt32]$data.Length)
+    $bw.Write([UInt32]$offset)
     $offset += $data.Length
 }
 
 for ($i = 0; $i -lt $sizes.Count; $i++) {
-    $data = $pngStreams[$i].ToArray()
-    $bw.Write($data)
-    $pngStreams[$i].Dispose()
+    $bw.Write($streams[$i].ToArray())
+    $streams[$i].Dispose()
 }
 
 $bw.Flush()

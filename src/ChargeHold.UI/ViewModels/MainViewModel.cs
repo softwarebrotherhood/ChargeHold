@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Media;
 using System.Windows;
 using ChargeHold.Core.Models;
 using ChargeHold.Core.Services;
@@ -8,10 +9,26 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ChargeHold.UI.ViewModels;
 
-public partial class MainViewModel : ObservableObject
+public partial class MainViewModel : ObservableObject, IDisposable
 {
-    private readonly BatteryManager _batteryManager;
+    private readonly AppSettingsService _settingsService;
+    private BatteryManager? _batteryManager;
+    private bool _isInitializing = true;
+    private bool _isApplying;
 
+    public event Action<string, string>? TrayNotificationRequested;
+
+    // Navigation: Dashboard (clean everyday view) vs Settings & Advanced
+    [ObservableProperty]
+    private bool _isDashboardTab = true;
+
+    [ObservableProperty]
+    private bool _isSettingsTab;
+
+    [ObservableProperty]
+    private bool _isGraphExpanded = true;
+
+    // Battery Hero State
     [ObservableProperty]
     private int _batteryPercentage;
 
@@ -22,22 +39,22 @@ public partial class MainViewModel : ObservableObject
     private string _healthColor = "#10B981";
 
     [ObservableProperty]
-    private string _capacityStats = string.Empty;
+    private string _capacityStats = "Reading pack...";
 
     [ObservableProperty]
     private string _cycleCountText = "Reading...";
 
     [ObservableProperty]
-    private string _voltageText = string.Empty;
+    private string _voltageText = "-- V";
 
     [ObservableProperty]
-    private string _powerRateText = "AC Passthrough";
+    private string _powerRateText = "Detecting...";
 
     [ObservableProperty]
     private bool _isTravelMode;
 
     [ObservableProperty]
-    private string _statusDescription = "Detecting power state...";
+    private string _statusDescription = "Detecting hardware controller...";
 
     [ObservableProperty]
     private bool _isPluggedIn;
@@ -51,23 +68,95 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _activeModeTitle = "Battery Health (80%)";
 
+    // Hardware & Mode Transparency
     [ObservableProperty]
-    private string _hardwareInfo = string.Empty;
+    private bool _isHardwareControlled;
 
     [ObservableProperty]
-    private string _statusFeedback = "Ready";
+    private string _controlModeBadgeText = "Detecting...";
 
     [ObservableProperty]
-    private bool _isBusy;
+    private string _controlModeBadgeColor = "#64748B";
 
+    [ObservableProperty]
+    private string _hardwareInfo = "Scanning laptop firmware...";
+
+    [ObservableProperty]
+    private string _capabilityNote = string.Empty;
+
+    [ObservableProperty]
+    private bool _isAdministrator = AutoStartService.IsAdministrator();
+
+    [ObservableProperty]
+    private bool _showElevationPrompt;
+
+    // Dual-Battery State (Issue #3)
+    [ObservableProperty]
+    private bool _hasMultipleBatteries;
+
+    [ObservableProperty]
+    private int _batteryTargetIndex; // 0 = Both, 1 = Battery 1, 2 = Battery 2
+
+    [ObservableProperty]
+    private string _batteryTargetLabel = "All Batteries (Both)";
+
+    // Custom & Hysteresis Sliders (Advanced Settings)
+    [ObservableProperty]
+    private bool _supportsCustomThreshold;
+
+    [ObservableProperty]
+    private int _minThreshold = 50;
+
+    [ObservableProperty]
+    private int _maxThreshold = 95;
+
+    [ObservableProperty]
+    private int _customStopThreshold = 80;
+
+    [ObservableProperty]
+    private int _customStartThreshold = 75;
+
+    // Fluent In-App Banner (replaces legacy MessageBox.Show)
+    [ObservableProperty]
+    private bool _isBannerVisible;
+
+    [ObservableProperty]
+    private string _bannerMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _bannerAccentColor = "#10B981";
+
+    [ObservableProperty]
+    private string _statusFeedback = "Initializing...";
+
+    // Settings (Persisted via AppSettingsService)
     [ObservableProperty]
     private bool _startWithWindows;
 
     [ObservableProperty]
-    private string _currentTheme = "System";
+    private bool _startMinimized;
 
     [ObservableProperty]
-    private string _graphMode = "Watts"; // "Watts" or "Percentage"
+    private bool _minimizeToTrayOnClose = true;
+
+    [ObservableProperty]
+    private bool _enableNotifications = true;
+
+    [ObservableProperty]
+    private bool _enableAlertSound = true;
+
+    [ObservableProperty]
+    private string _currentTheme = "System";
+
+    // Graph Telemetry
+    [ObservableProperty]
+    private string _graphMode = "Watts";
+
+    [ObservableProperty]
+    private bool _isWattsGraphMode = true;
+
+    [ObservableProperty]
+    private bool _isPercentageGraphMode;
 
     [ObservableProperty]
     private string _currentPowerWatts = "0.0 W";
@@ -79,45 +168,98 @@ public partial class MainViewModel : ObservableObject
     private string _peakChargeText = "--";
 
     [ObservableProperty]
-    private string _graphModeLabel = "Power Flow (Watts)";
+    private string _graphModeLabel = "Live Power Flow (Watts)";
 
     [ObservableProperty]
     private List<BatteryTelemetryPoint> _telemetryHistory = new();
 
-    private bool _isApplying;
-
     public ObservableCollection<ThresholdItemViewModel> ThresholdOptions { get; } = new();
+    public ObservableCollection<BatteryUnitSnapshot> BatteryUnits { get; } = new();
 
     public MainViewModel()
     {
-        _batteryManager = new BatteryManager();
-        _batteryManager.SnapshotUpdated += OnSnapshotUpdated;
-        _batteryManager.AlertTriggered += OnAlertTriggered;
-        _batteryManager.TravelModeStateChanged += state => Application.Current?.Dispatcher?.Invoke(() => IsTravelMode = state);
-        _batteryManager.TelemetryService.HistoryUpdated += OnHistoryUpdated;
+        _settingsService = new AppSettingsService();
+        var saved = _settingsService.Load();
 
-        HardwareInfo = $"{_batteryManager.MachineManufacturer} {_batteryManager.MachineModel} • {_batteryManager.ActiveProvider.ProviderName}";
+        _currentTheme = saved.Theme;
         _startWithWindows = AutoStartService.IsAutoStartEnabled();
+        _startMinimized = saved.StartMinimized || AutoStartService.IsAutoStartMinimized();
+        _minimizeToTrayOnClose = saved.MinimizeToTrayOnClose;
+        _enableNotifications = saved.EnableNotifications;
+        _enableAlertSound = saved.EnableAlertSound;
+        _selectedThreshold = saved.SavedThresholdPercentage;
+        _customStopThreshold = Math.Clamp(saved.SavedThresholdPercentage, 50, 95);
+        _customStartThreshold = Math.Clamp(saved.SavedStartThresholdPercentage, 40, Math.Max(40, _customStopThreshold - 5));
+        _batteryTargetIndex = saved.BatteryTargetIndex;
+        _batteryTargetLabel = FormatTargetLabel(_batteryTargetIndex);
+        _isTravelMode = saved.IsTravelModeActive;
+        _graphMode = saved.PreferredGraphMode;
+        _isWattsGraphMode = _graphMode == "Watts";
+        _isPercentageGraphMode = _graphMode == "Percentage";
+        _graphModeLabel = _isWattsGraphMode ? "Live Power Flow (Watts)" : "Battery Level (%)";
 
-        foreach (var opt in _batteryManager.ActiveProvider.SupportedThresholds)
-        {
-            ThresholdOptions.Add(new ThresholdItemViewModel(
-                opt.Percentage,
-                opt.Label,
-                opt.Description,
-                opt.RawVendorValue,
-                opt.Percentage == SelectedThreshold));
-        }
-
-        OnHistoryUpdated();
+        _isInitializing = false;
         _ = InitializeAsync();
     }
 
     private async Task InitializeAsync()
     {
-        _batteryManager.StartMonitoring();
-        var snap = await Task.Run(() => _batteryManager.RefreshSnapshotAsync());
-        UpdateFromSnapshot(snap);
+        // Offload WMI hardware detection off the UI thread for instant window launch!
+        var manager = await Task.Run(() => new BatteryManager(_settingsService));
+        _batteryManager = manager;
+
+        manager.SnapshotUpdated += OnSnapshotUpdated;
+        manager.AlertTriggered += OnAlertTriggered;
+        manager.TravelModeStateChanged += state => Application.Current?.Dispatcher?.Invoke(() => IsTravelMode = state);
+        manager.TelemetryService.HistoryUpdated += OnHistoryUpdated;
+
+        ApplyProviderMetadata(manager);
+
+        manager.StartMonitoring();
+        var snap = await Task.Run(() => manager.RefreshSnapshotAsync());
+        Application.Current?.Dispatcher?.Invoke(() =>
+        {
+            UpdateFromSnapshot(snap);
+            OnHistoryUpdated();
+            StatusFeedback = "Ready";
+        });
+    }
+
+    private void ApplyProviderMetadata(BatteryManager manager)
+    {
+        Application.Current?.Dispatcher?.Invoke(() =>
+        {
+            var provider = manager.ActiveProvider;
+            IsHardwareControlled = manager.IsHardwareControlled;
+            HardwareInfo = $"{manager.MachineManufacturer} {manager.MachineModel} • {provider.ProviderName}";
+            CapabilityNote = provider.CapabilityNote;
+            SupportsCustomThreshold = provider.SupportsCustomThreshold;
+            MinThreshold = provider.MinThreshold;
+            MaxThreshold = Math.Min(95, provider.MaxThreshold);
+            ShowElevationPrompt = !IsAdministrator;
+
+            if (IsHardwareControlled)
+            {
+                ControlModeBadgeText = "BIOS Hardware Control";
+                ControlModeBadgeColor = "#10B981";
+            }
+            else
+            {
+                ControlModeBadgeText = "Smart Alert Mode";
+                ControlModeBadgeColor = "#F59E0B";
+            }
+
+            ThresholdOptions.Clear();
+            foreach (var opt in provider.SupportedThresholds)
+            {
+                ThresholdOptions.Add(new ThresholdItemViewModel(
+                    opt.Percentage,
+                    opt.Label,
+                    opt.Description,
+                    opt.RawVendorValue,
+                    opt.Percentage == SelectedThreshold));
+            }
+        });
     }
 
     private void OnSnapshotUpdated(BatterySnapshot snap)
@@ -133,16 +275,21 @@ public partial class MainViewModel : ObservableObject
         IsCharging = snap.IsCharging;
         SelectedThreshold = snap.CurrentThresholdPercentage;
         ActiveModeTitle = snap.ActiveModeLabel;
+        HasMultipleBatteries = snap.HasMultipleBatteries;
 
-        // Health Color
+        BatteryUnits.Clear();
+        foreach (var unit in snap.Batteries)
+        {
+            BatteryUnits.Add(unit);
+        }
+
         HealthColor = HealthPercentage switch
         {
-            >= 80 => "#10B981", // Green
-            >= 60 => "#F59E0B", // Amber
-            _ => "#EF4444"      // Red
+            >= 80 => "#10B981",
+            >= 60 => "#F59E0B",
+            _ => "#EF4444"
         };
 
-        // Capacity calculation
         if (snap.DesignCapacityMWh > 0 && snap.FullChargeCapacityMWh > 0)
         {
             double fullWh = Math.Round(snap.FullChargeCapacityMWh / 1000.0, 1);
@@ -155,11 +302,15 @@ public partial class MainViewModel : ObservableObject
         }
 
         CycleCountText = snap.CycleCount >= 0 ? $"{snap.CycleCount:N0} cycles" : "Smart Pack";
-        VoltageText = snap.VoltageVolts > 0 ? $"{snap.VoltageVolts:F2} V" : string.Empty;
+        VoltageText = snap.VoltageVolts > 0 ? $"{snap.VoltageVolts:F2} V" : "-- V";
 
-        if (snap.RateWatts != 0)
+        if (snap.RateWatts > 0)
         {
-            PowerRateText = snap.RateWatts > 0 ? $"+{snap.RateWatts:F1} W (Charging)" : $"{snap.RateWatts:F1} W (Discharging)";
+            PowerRateText = $"+{snap.RateWatts:F1} W (Charging)";
+        }
+        else if (snap.RateWatts < 0)
+        {
+            PowerRateText = $"{snap.RateWatts:F1} W (Discharging)";
         }
         else if (snap.IsPluggedIn && !snap.IsCharging)
         {
@@ -167,20 +318,20 @@ public partial class MainViewModel : ObservableObject
         }
         else
         {
-            PowerRateText = "Idle";
+            PowerRateText = "Idle (0.0 W)";
         }
 
+        string holdWord = IsHardwareControlled ? "Charge held at" : "Alert set at";
         StatusDescription = (IsPluggedIn, IsCharging) switch
         {
             (true, true) => $"Charging ({BatteryPercentage}%) • AC Connected",
-            (true, false) => $"Plugged in • Charge gated at {SelectedThreshold}%",
-            (false, _) => $"Discharging ({BatteryPercentage}%) • Battery Power"
+            (true, false) => $"Plugged in • {holdWord} {SelectedThreshold}%",
+            (false, _) => $"On Battery ({BatteryPercentage}%) • Discharging"
         };
 
-        // Update active preset badge
         foreach (var item in ThresholdOptions)
         {
-            item.IsActive = (item.Percentage == SelectedThreshold);
+            item.IsActive = item.Percentage == SelectedThreshold;
         }
     }
 
@@ -189,50 +340,152 @@ public partial class MainViewModel : ObservableObject
         Application.Current?.Dispatcher?.Invoke(() =>
         {
             StatusFeedback = message;
+            ShowBanner(message, "#F59E0B");
+
+            if (EnableNotifications)
+            {
+                TrayNotificationRequested?.Invoke("ChargeHold Battery Alert", message);
+            }
+
+            if (EnableAlertSound)
+            {
+                try { SystemSounds.Asterisk.Play(); } catch { }
+            }
         });
     }
 
+    private void ShowBanner(string message, string accentHex)
+    {
+        BannerMessage = message;
+        BannerAccentColor = accentHex;
+        IsBannerVisible = true;
+    }
+
+    [RelayCommand]
+    public void DismissBanner() => IsBannerVisible = false;
+
+    [RelayCommand]
+    public void SwitchTab(string tab)
+    {
+        IsDashboardTab = tab == "Dashboard";
+        IsSettingsTab = tab == "Settings";
+    }
+
+    [RelayCommand]
+    public void ToggleGraphVisibility() => IsGraphExpanded = !IsGraphExpanded;
+
     partial void OnStartWithWindowsChanged(bool value)
     {
-        AutoStartService.SetAutoStart(value);
+        if (_isInitializing) return;
+        AutoStartService.SetAutoStart(value, StartMinimized);
+        StatusFeedback = value
+            ? (StartMinimized ? "Auto-start enabled (starts minimized to tray)." : "Auto-start with Windows enabled.")
+            : "Auto-start disabled.";
     }
+
+    partial void OnStartMinimizedChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+        if (StartWithWindows)
+        {
+            AutoStartService.SetAutoStart(true, value);
+        }
+        StatusFeedback = value ? "ChargeHold will start minimized to the system tray." : "ChargeHold will open normally on startup.";
+    }
+
+    partial void OnMinimizeToTrayOnCloseChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+    }
+
+    partial void OnEnableNotificationsChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+    }
+
+    partial void OnEnableAlertSoundChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+    }
+
+    partial void OnCustomStopThresholdChanged(int value)
+    {
+        if (CustomStartThreshold > value - 5)
+        {
+            CustomStartThreshold = Math.Max(30, value - 5);
+        }
+    }
+
+    private void SaveCurrentSettings()
+    {
+        var s = _batteryManager?.Settings ?? _settingsService.Load();
+        s.Theme = CurrentTheme;
+        s.StartMinimized = StartMinimized;
+        s.MinimizeToTrayOnClose = MinimizeToTrayOnClose;
+        s.EnableNotifications = EnableNotifications;
+        s.EnableAlertSound = EnableAlertSound;
+        s.BatteryTargetIndex = BatteryTargetIndex;
+        s.PreferredGraphMode = GraphMode;
+        _settingsService.Save(s);
+    }
+
+    [RelayCommand]
+    public void CycleBatteryTarget()
+    {
+        BatteryTargetIndex = (BatteryTargetIndex + 1) % 3;
+        BatteryTargetLabel = FormatTargetLabel(BatteryTargetIndex);
+        SaveCurrentSettings();
+        StatusFeedback = $"Target set to: {BatteryTargetLabel}";
+    }
+
+    private static string FormatTargetLabel(int idx) => idx switch
+    {
+        1 => "Battery 1 (Internal)",
+        2 => "Battery 2 (External)",
+        _ => "All Batteries (Both)"
+    };
 
     [RelayCommand]
     public async Task SetThresholdAsync(int percentage)
     {
-        if (_isApplying) return;
+        await ApplyThresholdInternalAsync(percentage, null);
+    }
+
+    [RelayCommand]
+    public async Task ApplyCustomThresholdAsync()
+    {
+        await ApplyThresholdInternalAsync(CustomStopThreshold, CustomStartThreshold);
+    }
+
+    private async Task ApplyThresholdInternalAsync(int stopPercentage, int? startPercentage)
+    {
+        if (_isApplying || _batteryManager == null) return;
         _isApplying = true;
 
         int previousThreshold = SelectedThreshold;
         string previousModeTitle = ActiveModeTitle;
 
-        // 1. Instant Optimistic UI Update (0ms latency, eliminates UI freeze)
-        SelectedThreshold = percentage;
-        var selectedOpt = ThresholdOptions.FirstOrDefault(t => t.Percentage == percentage);
-        if (selectedOpt != null)
-        {
-            ActiveModeTitle = selectedOpt.Label;
-        }
+        SelectedThreshold = stopPercentage;
+        var selectedOpt = ThresholdOptions.FirstOrDefault(t => t.Percentage == stopPercentage);
+        ActiveModeTitle = selectedOpt?.Label ?? (IsHardwareControlled ? $"Custom Limit ({stopPercentage}%)" : $"Alert at {stopPercentage}%");
 
         foreach (var item in ThresholdOptions)
         {
-            item.IsActive = (item.Percentage == percentage);
+            item.IsActive = item.Percentage == stopPercentage;
         }
 
-        StatusDescription = (IsPluggedIn, IsCharging) switch
-        {
-            (true, true) => $"Charging ({BatteryPercentage}%) • AC Connected",
-            (true, false) => $"Plugged in • Charge gated at {percentage}%",
-            (false, _) => $"Discharging ({BatteryPercentage}%) • Battery Power"
-        };
+        StatusFeedback = IsHardwareControlled
+            ? $"Applying {stopPercentage}% hardware limit..."
+            : $"Saving {stopPercentage}% alert threshold...";
 
-        StatusFeedback = $"Applying {percentage}% limit in BIOS...";
-
-        // 2. Execute WMI in background thread without stalling the UI message pump
         bool success = false;
         try
         {
-            success = await Task.Run(() => _batteryManager.SetThresholdAsync(percentage));
+            success = await Task.Run(() => _batteryManager.SetThresholdAsync(stopPercentage, startPercentage, BatteryTargetIndex));
         }
         catch (Exception ex)
         {
@@ -246,63 +499,47 @@ public partial class MainViewModel : ObservableObject
 
         if (success)
         {
-            StatusFeedback = $"Active: {percentage}% limit successfully saved to BIOS!";
-
-            var window = Application.Current?.MainWindow;
-            if (window != null)
+            if (stopPercentage <= MaxThreshold)
             {
-                MessageBox.Show(
-                    window,
-                    $"Battery charge threshold set to {percentage}% ({ActiveModeTitle})!\n\nYour laptop BIOS will now cap charging at this level.",
-                    "ChargeHold",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                CustomStopThreshold = Math.Clamp(stopPercentage, MinThreshold, MaxThreshold);
+            }
+
+            string targetNote = HasMultipleBatteries ? $" ({BatteryTargetLabel})" : string.Empty;
+            if (IsHardwareControlled)
+            {
+                string msg = $"Hardware charge limit set to {stopPercentage}%{targetNote}. Saved to firmware & settings.";
+                StatusFeedback = $"Active: {stopPercentage}% BIOS limit";
+                ShowBanner(msg, "#10B981");
             }
             else
             {
-                MessageBox.Show(
-                    $"Battery charge threshold set to {percentage}% ({ActiveModeTitle})!\n\nYour laptop BIOS will now cap charging at this level.",
-                    "ChargeHold",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                string msg = $"Alert threshold saved at {stopPercentage}%{targetNote}. You will be notified when reached (persists across restarts).";
+                StatusFeedback = $"Active: {stopPercentage}% Smart Alert";
+                ShowBanner(msg, "#F59E0B");
             }
         }
         else
         {
-            // Revert optimistic UI on failure
             SelectedThreshold = previousThreshold;
             ActiveModeTitle = previousModeTitle;
             foreach (var item in ThresholdOptions)
             {
-                item.IsActive = (item.Percentage == previousThreshold);
+                item.IsActive = item.Percentage == previousThreshold;
             }
 
-            StatusFeedback = "Failed to apply threshold. Administrator privileges may be required.";
-
-            var window = Application.Current?.MainWindow;
-            if (window != null)
-            {
-                MessageBox.Show(
-                    window,
-                    "Unable to apply the charge threshold.\n\nPlease ensure ChargeHold is run as Administrator, or that your BIOS allows WMI management.",
-                    "ChargeHold Warning",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-            }
-            else
-            {
-                MessageBox.Show(
-                    "Unable to apply the charge threshold.\n\nPlease ensure ChargeHold is run as Administrator, or that your BIOS allows WMI management.",
-                    "ChargeHold Warning",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-            }
+            StatusFeedback = "Failed to apply threshold.";
+            string hint = IsAdministrator
+                ? "Your BIOS may have WMI battery control locked or requires the OEM power driver."
+                : "Administrator privileges are required for BIOS/EC threshold writes. Click 'Restart as Admin' in Settings.";
+            ShowBanner($"Could not apply {stopPercentage}% limit. {hint}", "#EF4444");
         }
     }
 
     [RelayCommand]
     public async Task ToggleTravelModeAsync()
     {
+        if (_batteryManager == null) return;
+
         if (IsTravelMode)
         {
             StatusFeedback = "Canceling Travel Mode...";
@@ -310,7 +547,9 @@ public partial class MainViewModel : ObservableObject
             if (success)
             {
                 IsTravelMode = false;
-                StatusFeedback = $"Travel Mode canceled. Charge limit restored to {_batteryManager.TravelRestoreThreshold}%.";
+                string msg = $"Travel Mode canceled. Charge limit restored to {_batteryManager.TravelRestoreThreshold}%.";
+                StatusFeedback = msg;
+                ShowBanner(msg, "#10B981");
             }
         }
         else
@@ -320,7 +559,13 @@ public partial class MainViewModel : ObservableObject
             if (success)
             {
                 IsTravelMode = true;
-                StatusFeedback = "Travel Mode active: Charging to 100%. Will automatically revert to 80% on next unplug!";
+                string msg = $"Travel Mode active: charging to 100%. Will auto-restore {_batteryManager.TravelRestoreThreshold}% on unplug.";
+                StatusFeedback = "Travel Mode active (100% Top-Up)";
+                ShowBanner(msg, "#38BDF8");
+            }
+            else
+            {
+                ShowBanner("Could not activate Travel Mode. Try running ChargeHold as Administrator.", "#EF4444");
             }
         }
     }
@@ -328,22 +573,64 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task GenerateBatteryReportAsync()
     {
-        StatusFeedback = "Generating detailed battery diagnostic report...";
+        StatusFeedback = "Generating Windows battery health report...";
         string? reportPath = await BatteryReportService.GenerateReportAsync();
         if (!string.IsNullOrEmpty(reportPath))
         {
-            StatusFeedback = "Battery diagnostic report opened in browser.";
+            StatusFeedback = "Battery report opened in browser.";
             BatteryReportService.OpenReport(reportPath);
         }
         else
         {
-            StatusFeedback = "Failed to generate report. powercfg may require elevated permissions.";
+            ShowBanner("Failed to generate report. powercfg may require Administrator privileges.", "#EF4444");
+        }
+    }
+
+    [RelayCommand]
+    public void CopyDiagnostics()
+    {
+        if (_batteryManager == null) return;
+        try
+        {
+            string json = _batteryManager.ExportSanitizedDiagnosticsJson();
+            Clipboard.SetText(json);
+            ShowBanner("Hardware diagnostics copied to clipboard (safe to paste in GitHub Issues).", "#10B981");
+        }
+        catch
+        {
+            ShowBanner("Could not copy diagnostics to clipboard.", "#EF4444");
+        }
+    }
+
+    [RelayCommand]
+    public async Task RedetectHardwareAsync()
+    {
+        if (_batteryManager == null) return;
+        StatusFeedback = "Re-scanning hardware controllers...";
+        await Task.Run(() => _batteryManager.RedetectHardware());
+        ApplyProviderMetadata(_batteryManager);
+        var snap = await Task.Run(() => _batteryManager.RefreshSnapshotAsync());
+        UpdateFromSnapshot(snap);
+        ShowBanner($"Hardware detected: {_batteryManager.ActiveProvider.ProviderName}", "#10B981");
+    }
+
+    [RelayCommand]
+    public void RestartAsAdmin()
+    {
+        if (AutoStartService.RestartAsAdministrator())
+        {
+            Application.Current?.Shutdown();
+        }
+        else
+        {
+            ShowBanner("Administrator elevation was canceled.", "#F59E0B");
         }
     }
 
     [RelayCommand]
     public async Task RefreshAsync()
     {
+        if (_batteryManager == null) return;
         StatusFeedback = "Refreshing battery state...";
         var snap = await Task.Run(() => _batteryManager.RefreshSnapshotAsync());
         UpdateFromSnapshot(snap);
@@ -361,29 +648,33 @@ public partial class MainViewModel : ObservableObject
             _ => "System"
         };
 
+        SaveCurrentSettings();
         if (Application.Current?.MainWindow is MainWindow mw)
         {
             mw.ApplyTheme(CurrentTheme);
         }
 
-        StatusFeedback = $"Theme switched to: {CurrentTheme}";
+        StatusFeedback = $"Theme: {CurrentTheme}";
     }
 
     [RelayCommand]
     public void SwitchGraphMode(string mode)
     {
         GraphMode = mode;
-        GraphModeLabel = mode == "Watts" ? "Power Flow (Watts)" : "Battery Level (%)";
+        IsWattsGraphMode = mode == "Watts";
+        IsPercentageGraphMode = mode == "Percentage";
+        GraphModeLabel = IsWattsGraphMode ? "Live Power Flow (Watts)" : "Battery Level (%)";
+        SaveCurrentSettings();
     }
 
     private void OnHistoryUpdated()
     {
+        if (_batteryManager == null) return;
         Application.Current?.Dispatcher?.Invoke(() =>
         {
-            var history = _batteryManager.TelemetryService.GetHistory();
-            TelemetryHistory = history.ToList();
-
             var svc = _batteryManager.TelemetryService;
+            TelemetryHistory = svc.GetHistory().ToList();
+
             CurrentPowerWatts = svc.CurrentWatts switch
             {
                 > 0 => $"+{svc.CurrentWatts:F1} W",
@@ -397,27 +688,22 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void OpenGitHub()
-    {
-        OpenUrl("https://github.com/softwarebrotherhood/ChargeHold");
-    }
+    public void OpenGitHub() => OpenUrl("https://github.com/softwarebrotherhood/ChargeHold");
 
     [RelayCommand]
-    public void OpenSponsor()
-    {
-        OpenUrl("https://ko-fi.com/softwarebrotherhood");
-    }
+    public void OpenSponsor() => OpenUrl("https://ko-fi.com/softwarebrotherhood");
 
     private static void OpenUrl(string url)
     {
         try
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
         catch { }
+    }
+
+    public void Dispose()
+    {
+        _batteryManager?.Dispose();
     }
 }

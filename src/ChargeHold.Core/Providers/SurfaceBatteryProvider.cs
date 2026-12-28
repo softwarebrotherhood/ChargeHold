@@ -13,6 +13,7 @@ public class SurfaceBatteryProvider : IBatteryProvider
 
     public VendorType Vendor => VendorType.Microsoft;
     public string ProviderName => "Microsoft Surface UEFI";
+    public string CapabilityNote => "Direct Surface UEFI Battery Limit via root\\surface WMI";
 
     public bool IsSupported { get; private set; }
 
@@ -30,13 +31,17 @@ public class SurfaceBatteryProvider : IBatteryProvider
 
     private bool CheckSupport()
     {
+        // FIXED: verify the actual root\surface WMI class exists instead of blindly returning true on any Surface model
         try
         {
-            using var searcher = new ManagementObjectSearcher("root\\CIMV2", "SELECT Model FROM Win32_ComputerSystem WHERE Model LIKE '%Surface%'");
+            using var searcher = new ManagementObjectSearcher(WmiNamespace, $"SELECT * FROM {WmiClassName}");
             using var results = searcher.Get();
             return results.Count > 0;
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
     public Task<int> GetCurrentThresholdAsync() => Task.Run(() =>
@@ -55,7 +60,7 @@ public class SurfaceBatteryProvider : IBatteryProvider
         }
         catch { }
 
-        return 80;
+        return 100;
     });
 
     public Task<bool> SetThresholdAsync(int percentage) => Task.Run(() =>
@@ -83,6 +88,6 @@ public class SurfaceBatteryProvider : IBatteryProvider
     {
         int threshold = await GetCurrentThresholdAsync().ConfigureAwait(false);
         string activeLabel = SupportedThresholds.FirstOrDefault(t => t.Percentage == threshold)?.Label ?? $"{threshold}%";
-        return await Task.Run(() => WindowsBatteryReader.ReadSnapshot(threshold, activeLabel)).ConfigureAwait(false);
+        return await Task.Run(() => WindowsBatteryReader.ReadSnapshot(threshold, activeLabel, isHardwareControlled: true)).ConfigureAwait(false);
     }
 }

@@ -13,6 +13,7 @@ public class LgBatteryProvider : IBatteryProvider
 
     public VendorType Vendor => VendorType.LG;
     public string ProviderName => "LG Gram Control Center";
+    public string CapabilityNote => "LG Gram Battery Care 80% hardware cap via root\\WMI";
 
     public bool IsSupported { get; private set; }
 
@@ -54,7 +55,7 @@ public class LgBatteryProvider : IBatteryProvider
         }
         catch { }
 
-        return 80;
+        return 100;
     });
 
     public Task<bool> SetThresholdAsync(int percentage) => Task.Run(() =>
@@ -82,6 +83,6 @@ public class LgBatteryProvider : IBatteryProvider
     {
         int threshold = await GetCurrentThresholdAsync().ConfigureAwait(false);
         string activeLabel = SupportedThresholds.FirstOrDefault(t => t.Percentage == threshold)?.Label ?? $"{threshold}%";
-        return await Task.Run(() => WindowsBatteryReader.ReadSnapshot(threshold, activeLabel)).ConfigureAwait(false);
+        return await Task.Run(() => WindowsBatteryReader.ReadSnapshot(threshold, activeLabel, isHardwareControlled: true)).ConfigureAwait(false);
     }
 }

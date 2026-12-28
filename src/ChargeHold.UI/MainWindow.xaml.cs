@@ -1,7 +1,11 @@
 ﻿using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
+using ChargeHold.Core.Services;
 using Hardcodet.Wpf.TaskbarNotification;
+using Microsoft.Win32;
 using Wpf.Ui.Controls;
 
 namespace ChargeHold.UI;
@@ -9,6 +13,10 @@ namespace ChargeHold.UI;
 public partial class MainWindow : FluentWindow
 {
     private bool _isExplicitExit = false;
+    private Icon? _currentTrayIcon;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(IntPtr hIcon);
 
     public MainWindow()
     {
@@ -29,22 +37,59 @@ public partial class MainWindow : FluentWindow
         }
         catch { }
 
-        ApplyTheme("System");
-        Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) =>
-        {
-            if (e.Category is Microsoft.Win32.UserPreferenceCategory.General or Microsoft.Win32.UserPreferenceCategory.VisualStyle)
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    if (DataContext is ViewModels.MainViewModel vm && vm.CurrentTheme == "System")
-                    {
-                        ApplyTheme("System");
-                    }
-                });
-            }
-        };
+        var initialTheme = (DataContext as ViewModels.MainViewModel)?.CurrentTheme ?? "System";
+        ApplyTheme(initialTheme);
 
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Loaded += OnWindowLoaded;
+
+        // GitHub Issue #1: Support starting minimized directly to the system tray
+        bool startMinimized = App.StartMinimizedFromArgs;
+        if (!startMinimized && DataContext is ViewModels.MainViewModel vmInit && vmInit.StartMinimized)
+        {
+            startMinimized = true;
+        }
+
+        if (startMinimized)
+        {
+            ShowInTaskbar = false;
+            WindowState = WindowState.Minimized;
+            Visibility = Visibility.Hidden;
+        }
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        if (PresentationSource.FromVisual(this) is HwndSource source)
+        {
+            source.AddHook(WndProc);
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == App.ShowExistingWindowMessage)
+        {
+            RestoreFromTray();
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.VisualStyle)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (DataContext is ViewModels.MainViewModel vm && vm.CurrentTheme == "System")
+                {
+                    ApplyTheme("System");
+                }
+            });
+        }
     }
 
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -58,6 +103,15 @@ public partial class MainWindow : FluentWindow
                     Dispatcher.Invoke(() => UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold));
                 }
             };
+
+            vm.TrayNotificationRequested += (title, message) =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    try { TrayIcon.ShowBalloonTip(title, message, BalloonIcon.Info); } catch { }
+                });
+            };
+
             UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold);
         }
     }
@@ -66,84 +120,128 @@ public partial class MainWindow : FluentWindow
     {
         try
         {
-            using var bitmap = new Bitmap(16, 16);
+            // Render crisp 32x32 bitmap for sharp high-DPI tray badges
+            using var bitmap = new Bitmap(32, 32);
             using (var g = Graphics.FromImage(bitmap))
             {
                 g.Clear(Color.Transparent);
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
 
                 Color borderColor = (isPluggedIn && !isCharging)
-                    ? Color.FromArgb(16, 185, 129) // Gated (Green)
+                    ? Color.FromArgb(16, 185, 129) // Held (Emerald)
                     : isCharging
-                        ? Color.FromArgb(59, 130, 246) // Charging (Blue)
+                        ? Color.FromArgb(56, 189, 248) // Charging (Sky Blue)
                         : percentage <= 20
                             ? Color.FromArgb(239, 68, 68) // Low (Red)
                             : Color.FromArgb(245, 158, 11); // Discharging (Amber)
 
-                using var bgBrush = new SolidBrush(Color.FromArgb(220, 20, 20, 20));
-                g.FillEllipse(bgBrush, 0, 0, 15, 15);
+                using var bgBrush = new SolidBrush(Color.FromArgb(235, 15, 23, 42));
+                g.FillEllipse(bgBrush, 1, 1, 29, 29);
 
-                using var pen = new Pen(borderColor, 1.4f);
-                g.DrawEllipse(pen, 0.7f, 0.7f, 13.6f, 13.6f);
+                using var pen = new Pen(borderColor, 3.0f);
+                g.DrawEllipse(pen, 2.0f, 2.0f, 27.5f, 27.5f);
 
-                string text = percentage > 0 ? percentage.ToString() : "CH";
-                using var font = new System.Drawing.Font("Segoe UI", 6.5f, System.Drawing.FontStyle.Bold);
+                string text = percentage > 0 ? (percentage >= 100 ? "FL" : percentage.ToString()) : "CH";
+                using var font = new System.Drawing.Font("Segoe UI", 11.5f, System.Drawing.FontStyle.Bold);
                 using var textBrush = new SolidBrush(Color.White);
-
-                var size = g.MeasureString(text, font);
-                float x = (16f - size.Width) / 2f + 0.3f;
-                float y = (16f - size.Height) / 2f;
-                g.DrawString(text, font, textBrush, x, y);
+                using var fmt = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center
+                };
+                g.DrawString(text, font, textBrush, new RectangleF(0, 1, 32, 31), fmt);
             }
 
-            var hIcon = bitmap.GetHicon();
-            var icon = System.Drawing.Icon.FromHandle(hIcon);
-            TrayIcon.Icon = icon;
-            TrayIcon.ToolTipText = $"ChargeHold: {percentage}% • Gated at {threshold}%";
+            // FIXED: Prevent Win32 GDI HICON leak by cloning and destroying raw handle + disposing old icon!
+            IntPtr hIcon = bitmap.GetHicon();
+            try
+            {
+                using var tempIcon = System.Drawing.Icon.FromHandle(hIcon);
+                var cloned = (System.Drawing.Icon)tempIcon.Clone();
+
+                var previous = _currentTrayIcon;
+                _currentTrayIcon = cloned;
+                TrayIcon.Icon = cloned;
+                previous?.Dispose();
+            }
+            finally
+            {
+                DestroyIcon(hIcon);
+            }
+
+            string stateWord = isCharging ? "Charging" : (isPluggedIn ? $"Held at {threshold}%" : "On Battery");
+            TrayIcon.ToolTipText = $"ChargeHold: {percentage}% • {stateWord}";
         }
         catch { }
     }
 
-    private void OnTrayDoubleClick(object sender, RoutedEventArgs e)
+    private void OnTrayDoubleClick(object sender, RoutedEventArgs e) => RestoreFromTray();
+
+    private void OnTrayOpenClick(object sender, RoutedEventArgs e) => RestoreFromTray();
+
+    private void OnTraySettingsClick(object sender, RoutedEventArgs e)
     {
         RestoreFromTray();
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            vm.SwitchTab("Settings");
+        }
     }
 
-    private void OnTrayOpenClick(object sender, RoutedEventArgs e)
+    private async void OnTrayQuick80Click(object sender, RoutedEventArgs e)
     {
-        RestoreFromTray();
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            await vm.SetThresholdAsync(80);
+        }
+    }
+
+    private async void OnTrayQuick100Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            await vm.SetThresholdAsync(100);
+        }
+    }
+
+    private async void OnTrayTravelModeClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            await vm.ToggleTravelModeAsync();
+        }
     }
 
     private void OnTrayExitClick(object sender, RoutedEventArgs e)
     {
         _isExplicitExit = true;
+        CleanupAndExit();
+    }
+
+    private void CleanupAndExit()
+    {
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        if (DataContext is ViewModels.MainViewModel vm)
+        {
+            vm.Dispose();
+        }
         TrayIcon.Dispose();
+        _currentTrayIcon?.Dispose();
+        _currentTrayIcon = null;
         Application.Current.Shutdown();
     }
 
     public void ApplyTheme(string themeMode)
     {
-        try
-        {
-            switch (themeMode)
-            {
-                case "Light":
-                    Wpf.Ui.Appearance.ApplicationThemeManager.Apply(Wpf.Ui.Appearance.ApplicationTheme.Light);
-                    break;
-                case "Dark":
-                    Wpf.Ui.Appearance.ApplicationThemeManager.Apply(Wpf.Ui.Appearance.ApplicationTheme.Dark);
-                    break;
-                case "System":
-                default:
-                    Wpf.Ui.Appearance.ApplicationThemeManager.ApplySystemTheme();
-                    break;
-            }
-        }
-        catch { }
+        App.ApplyThemeByName(themeMode);
+        // Re-render custom vector graph so gridlines/crosshair adapt immediately to Light/Dark mode
+        TelemetryGraph?.InvalidateVisual();
     }
 
     private void RestoreFromTray()
     {
+        ShowInTaskbar = true;
         this.Show();
         this.WindowState = WindowState.Normal;
         this.Activate();
@@ -151,14 +249,26 @@ public partial class MainWindow : FluentWindow
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_isExplicitExit)
+        bool minimizeToTray = (DataContext as ViewModels.MainViewModel)?.MinimizeToTrayOnClose ?? true;
+
+        if (!_isExplicitExit && minimizeToTray)
         {
             e.Cancel = true;
             this.Hide();
-            TrayIcon.ShowBalloonTip("ChargeHold", "ChargeHold is minimizing to the system tray to protect your battery in the background.", BalloonIcon.Info);
+            ShowInTaskbar = false;
+            if ((DataContext as ViewModels.MainViewModel)?.EnableNotifications ?? true)
+            {
+                try
+                {
+                    TrayIcon.ShowBalloonTip("ChargeHold", "Running quietly in the system tray to protect your battery.", BalloonIcon.Info);
+                }
+                catch { }
+            }
         }
         else
         {
+            _isExplicitExit = true;
+            CleanupAndExit();
             base.OnClosing(e);
         }
     }

@@ -103,8 +103,12 @@ $utcNow = (Get-Date).ToUniversalTime()
 if (-not [string]::IsNullOrWhiteSpace($DateOverride)) {
     $snapshotDate = $DateOverride
 } elseif ($env:GITHUB_EVENT_NAME -eq "schedule") {
-    # If GitHub delays the 23:55 UTC cron slightly past midnight, attribute to the closing day
-    $snapshotDate = $utcNow.AddMinutes(-45).ToString("yyyy-MM-dd")
+    # GitHub can queue 23:55 UTC cron jobs by 1-4 hours past midnight; attribute runs before 06:00 UTC to the closing day
+    $snapshotDate = if ($utcNow.Hour -lt 6) {
+        $utcNow.AddDays(-1).ToString("yyyy-MM-dd")
+    } else {
+        $utcNow.ToString("yyyy-MM-dd")
+    }
 } else {
     $snapshotDate = $utcNow.ToString("yyyy-MM-dd")
 }

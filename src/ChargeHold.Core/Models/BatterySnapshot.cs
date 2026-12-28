@@ -16,6 +16,10 @@ public record BatterySnapshot
     public double VoltageVolts { get; init; } = 0;
     public double RateWatts { get; init; } = 0;
     public int CurrentThresholdPercentage { get; init; }
+    public int StartThresholdPercentage { get; init; }
     public string ActiveModeLabel { get; init; } = string.Empty;
+    public bool IsHardwareControlled { get; init; }
+    public IReadOnlyList<BatteryUnitSnapshot> Batteries { get; init; } = Array.Empty<BatteryUnitSnapshot>();
+    public bool HasMultipleBatteries => Batteries.Count > 1;
     public DateTime Timestamp { get; init; } = DateTime.UtcNow;
 }
