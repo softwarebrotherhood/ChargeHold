@@ -8,7 +8,7 @@
   <meta name="keywords" content="Windows battery charge limiter, limit laptop battery to 80 percent, Windows 11 battery health app, ThinkPad dual battery charge threshold, ASUS ATKACPI battery limiter, HP Battery Health Manager GUI, Dell battery charge cap, open source battery saver Windows, ChargeHold">
   <meta name="author" content="SoftwareBrotherHood">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#0b0f19">
+  <meta name="theme-color" content="#070b14">
   <meta name="google-site-verification" content="S6jhCkhbXJQEjgvhiZ2Dq3IJ3RbNMIXoqjdDafNR4ec" />
   <link rel="canonical" href="https://softwarebrotherhood.github.io/ChargeHold/" />
   <link rel="alternate" type="text/plain" href="https://softwarebrotherhood.github.io/ChargeHold/llms.txt" title="ChargeHold LLM Summary" />
@@ -118,10 +118,12 @@
     ]
   }
   </script>
+
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -134,42 +136,39 @@
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N4656J56" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
-  <!-- Ambient background glow elements -->
-  <div class="glow-orb orb-1"></div>
-  <div class="glow-orb orb-2"></div>
-  <div class="glow-orb orb-3"></div>
 
-  <!-- Navigation Bar -->
-  <nav class="navbar">
-    <div class="nav-container">
+  <!-- Subtle Architectural Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="aurora aurora-top" aria-hidden="true"></div>
+  <div class="aurora aurora-side" aria-hidden="true"></div>
+
+  <!-- Floating Glass Navbar -->
+  <nav class="navbar" aria-label="Primary Navigation">
+    <div class="container nav-inner">
       <a href="#" class="brand">
-        <img src="assets/icon.png" width="32" height="32" alt="ChargeHold Icon" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);">
+        <img src="assets/icon.png" width="32" height="32" alt="ChargeHold App Icon" class="brand-icon">
         <span class="brand-name">ChargeHold</span>
-        <span class="badge-tag">v1.5.0</span>
+        <span class="version-pill">v1.5.0</span>
       </a>
 
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#science">Why 80%?</a>
-        <a href="#compatibility">Supported Laptops</a>
-        <a href="#install">Install</a>
+        <a href="#compatibility">Laptops</a>
+        <a href="#install">Download</a>
         <a href="#faq">FAQ</a>
       </div>
 
       <div class="nav-actions">
-        <button id="theme-toggle" class="btn btn-theme" title="Toggle Theme (Auto / Dark / Light)" onclick="cycleWebTheme()">
+        <button id="theme-toggle" class="icon-btn" title="Switch Theme (Auto / Dark / Light)" aria-label="Toggle color theme" onclick="cycleWebTheme()">
           <span id="theme-icon">🌓</span>
         </button>
-        <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-kofi">
-          <svg class="kofi-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
+        <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-donate-sm">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           Donate
         </a>
-        <a href="https://github.com/softwarebrotherhood/ChargeHold" target="_blank" rel="noopener" class="btn btn-github">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
+        <a href="https://github.com/softwarebrotherhood/ChargeHold" target="_blank" rel="noopener" class="btn btn-ghost-sm">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
           GitHub
         </a>
       </div>
@@ -178,235 +177,204 @@
 
   <!-- Hero Section -->
   <header class="hero">
-    <div class="hero-container">
-      <div class="hero-content">
-        <div class="pill-badge">
-          <span class="pill-dot"></span>
-          <span>Open-Source • Native ACPI / WMI • .NET 9</span>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow-pill">
+          <span class="pulse-dot"></span>
+          <span>Open-Source • Windows 10 &amp; 11 • Built on .NET 9</span>
         </div>
+
         <h1 class="hero-title">
-          <span class="gradient-text">Smart Battery Control.</span><br>
-          The charge limiter Windows forgot to build.
+          Hold your battery at <span class="text-gradient">80% in hardware</span>. Double its life.
         </h1>
+
         <p class="hero-subtitle">
-          Keep your battery capped at 80% directly in your laptop BIOS. Double your lithium-ion lifespan, prevent thermal swelling, and stop wearing out your battery when plugged in — with zero manufacturer bloatware.
+          ChargeHold is a lightweight, zero-telemetry battery charge limiter for Windows laptops. Cap charging directly in your BIOS or Embedded Controller across HP, Lenovo ThinkPad (including dual-battery), ASUS, Dell, Acer, Samsung, Surface &amp; LG Gram — with zero OEM bloatware.
         </p>
 
-        <div class="hero-cta">
-          <a href="https://github.com/softwarebrotherhood/ChargeHold/releases" class="btn btn-primary btn-large">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
+        <div class="hero-actions">
+          <a href="https://github.com/softwarebrotherhood/ChargeHold/releases/latest" class="btn btn-primary btn-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
             Download Free (.exe)
           </a>
-          <a href="#how-it-works" class="btn btn-secondary btn-large">
-            Interactive Demo
-          </a>
+          <a href="#interactive-preview" class="btn btn-secondary btn-lg">Try Live Mockup</a>
         </div>
 
-        <div class="hero-stats">
-          <div class="stat-item">
-            <div class="stat-value">2-3x</div>
-            <div class="stat-label">Longer Lifespan</div>
+        <div class="trust-metrics">
+          <div class="metric">
+            <span class="metric-val">2–3×</span>
+            <span class="metric-label">Longer Lifespan</span>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <div class="stat-value">&lt; 20 MB</div>
-            <div class="stat-label">RAM Usage</div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-val">&lt; 20 MB</span>
+            <span class="metric-label">Memory Footprint</span>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <div class="stat-value">0%</div>
-            <div class="stat-label">Telemetry / Ads</div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-val">0%</span>
+            <span class="metric-label">Telemetry / Ads</span>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <div class="stat-value" id="hero-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->126<!-- /STATS:TOTAL_DOWNLOADS --></div>
-            <div class="stat-label">Total Downloads</div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="metric-val accent" id="hero-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->126<!-- /STATS:TOTAL_DOWNLOADS --></span>
+            <span class="metric-label">Downloads</span>
           </div>
         </div>
       </div>
 
-      <!-- Interactive App Mockup Preview -->
-      <div class="hero-preview" id="how-it-works">
-        <div class="mockup-window">
-          <!-- Window TitleBar -->
-          <div class="window-titlebar">
-            <div class="window-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
-                <line x1="22" y1="11" x2="22" y2="13"></line>
-              </svg>
+      <!-- Authentic v1.5.0 Interactive App Window Preview -->
+      <div class="hero-showcase" id="interactive-preview">
+        <div class="app-frame">
+          <div class="app-titlebar">
+            <div class="app-title-left">
+              <img src="assets/icon.png" width="16" height="16" alt="" class="mini-app-icon">
               <span>ChargeHold</span>
             </div>
-            <div class="window-controls">
-              <span class="control-dot min"></span>
-              <span class="control-dot max"></span>
-              <span class="control-dot close"></span>
+            <div class="win-controls" aria-hidden="true">
+              <span class="win-btn">—</span>
+              <span class="win-btn close">✕</span>
             </div>
           </div>
 
-          <!-- Window Content Body -->
-          <div class="window-body">
-            <!-- Main Battery Card -->
-            <div class="app-card main-battery-card">
-              <div class="battery-card-header">
-                <div class="battery-card-left">
-                  <div class="battery-icon-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
-                      <line x1="22" y1="11" x2="22" y2="13"></line>
-                      <polyline points="11 9 8 12 11 15"></polyline>
-                      <line x1="14" y1="9" x2="14" y2="15"></line>
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="battery-percent-row">
-                      <span class="big-percent" id="demo-percent">79</span>
-                      <span class="percent-symbol">%</span>
-                    </div>
-                    <div class="battery-status-text" id="demo-status-desc">Plugged in • Charge gated at 80%</div>
-                  </div>
-                </div>
+          <!-- Segmented View Switcher (Dashboard vs Settings & Advanced) -->
+          <div class="app-tabs">
+            <button class="app-tab active" id="demo-nav-dashboard" onclick="switchDemoTab('Dashboard')">Dashboard</button>
+            <button class="app-tab" id="demo-nav-settings" onclick="switchDemoTab('Settings')">Settings &amp; Advanced</button>
+          </div>
 
-                <div class="battery-card-right">
-                  <div class="health-pill">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                    </svg>
-                    <span>Health: 94%</span>
+          <!-- Dashboard Panel -->
+          <div class="app-body" id="demo-panel-dashboard">
+            <!-- Hero Battery Card -->
+            <div class="ui-card">
+              <div class="hero-card-top">
+                <div>
+                  <div class="pct-display">
+                    <span class="pct-num" id="demo-percent">79</span><span class="pct-sign">%</span>
                   </div>
-                  <div class="capacity-text">41.8 Wh / 44.4 Wh</div>
+                  <div class="pct-sub" id="demo-status-desc">Plugged in • Charge held at 80%</div>
+                </div>
+                <div class="hero-card-badges">
+                  <span class="pill-health">♥ Health: 94%</span>
+                  <span class="pill-mode"><span class="mode-dot"></span>BIOS Hardware Control</span>
+                  <span class="cap-note">41.8 Wh / 44.4 Wh</span>
                 </div>
               </div>
 
-              <!-- Progress Bar -->
-              <div class="progress-track">
-                <div class="progress-fill" id="demo-progress-fill" style="width: 79%;"></div>
+              <div class="bar-track">
+                <div class="bar-fill" id="demo-progress-fill" style="width: 79%;"></div>
               </div>
 
-              <!-- Telemetry strip -->
-              <div class="telemetry-strip">
-                <div class="telemetry-item">
-                  <span class="telemetry-icon">⚡</span>
-                  <span id="demo-telemetry-rate">AC Passthrough (0.0 W)</span>
-                </div>
-                <div class="telemetry-item">
-                  <span class="telemetry-icon">🔌</span>
-                  <span id="demo-telemetry-volt">16.44 V</span>
-                </div>
-                <div class="telemetry-item">
-                  <span class="telemetry-icon">🔄</span>
-                  <span id="demo-telemetry-cycles">1,065 cycles</span>
-                </div>
+              <div class="tele-row">
+                <span id="demo-telemetry-rate">⚡ AC Passthrough (0.0 W)</span>
+                <span id="demo-telemetry-volt">16.44 V</span>
+                <span id="demo-telemetry-cycles">1,065 cycles</span>
               </div>
 
-              <div class="card-footer-status">
-                <span class="active-badge" id="demo-active-title">Active Threshold: Battery Health (80%)</span>
-                <span class="feedback-text" id="demo-feedback">Ready</span>
+              <div class="card-foot">
+                <span class="active-text" id="demo-active-title">Active: Battery Health (80%)</span>
+                <span class="feedback-note" id="demo-feedback">Ready</span>
               </div>
             </div>
 
-            <!-- Telemetry & Live Power Flow Graph Card -->
-            <div class="app-card graph-card">
-              <div class="graph-card-header">
-                <div class="graph-title-wrap">
-                  <span class="graph-icon">⚡</span>
-                  <div>
-                    <div class="graph-title">Power &amp; Drain Telemetry</div>
-                    <div class="graph-sub" id="demo-graph-sub">Live Power Flow (Watts)</div>
-                  </div>
+            <!-- Presets -->
+            <div class="preset-stack">
+              <div class="preset-item active" id="preset-card-80">
+                <div>
+                  <div class="preset-name">Battery Health (80%) <span class="active-tag" id="badge-80">ACTIVE</span></div>
+                  <div class="preset-desc">Caps charge at 80% to prevent high-voltage cell wear</div>
                 </div>
-                <div class="graph-toggle-buttons">
-                  <button class="btn btn-xs active" id="demo-tab-watts" onclick="setDemoGraphMode('Watts')">Watts (W)</button>
-                  <button class="btn btn-xs" id="demo-tab-percent" onclick="setDemoGraphMode('Percentage')">Level (%)</button>
-                </div>
+                <button class="ui-btn primary" id="btn-80" onclick="applyDemoPreset(80, 'Battery Health (80%)')">Active</button>
               </div>
 
-              <div class="graph-stats-row">
-                <div class="graph-stat-chip">
-                  <span class="stat-chip-label">Live Flow</span>
-                  <span class="stat-chip-val accent" id="demo-graph-flow">+32.4 W</span>
+              <div class="preset-item" id="preset-card-85">
+                <div>
+                  <div class="preset-name">Adaptive Smart (85%) <span class="active-tag" id="badge-85" style="display:none;">ACTIVE</span></div>
+                  <div class="preset-desc">Balances daily plugged-in protection with mobile runtime</div>
                 </div>
-                <div class="graph-stat-chip">
-                  <span class="stat-chip-label">Avg Drain</span>
-                  <span class="stat-chip-val amber" id="demo-graph-drain">14.2 W</span>
-                </div>
-                <div class="graph-stat-chip">
-                  <span class="stat-chip-label">Peak Charge</span>
-                  <span class="stat-chip-val green" id="demo-graph-peak">+45.0 W</span>
-                </div>
+                <button class="ui-btn" id="btn-85" onclick="applyDemoPreset(85, 'Adaptive Smart (85%)')">Apply</button>
               </div>
 
-              <div class="graph-canvas-wrap">
-                <canvas id="demo-telemetry-canvas" width="400" height="120"></canvas>
-              </div>
-
-              <div class="graph-legend">
-                <span class="legend-item"><span class="dot green"></span>Charger (+W)</span>
-                <span class="legend-item"><span class="dot amber"></span>Drain (-W)</span>
-                <span class="legend-item"><span class="line gray"></span>0W Passthrough</span>
+              <div class="preset-item" id="preset-card-100">
+                <div>
+                  <div class="preset-name">Full Capacity (100%) <span class="active-tag" id="badge-100" style="display:none;">ACTIVE</span></div>
+                  <div class="preset-desc">Charges to 100% for extended travel away from wall power</div>
+                </div>
+                <button class="ui-btn" id="btn-100" onclick="applyDemoPreset(100, 'Full Capacity (100%)')">Apply</button>
               </div>
             </div>
 
-            <!-- Travel Mode Card -->
-            <div class="app-card travel-card">
-              <div class="travel-left">
-                <div class="travel-title">
-                  <span>✈️ Travel Mode (100% Top-Up)</span>
-                </div>
-                <div class="travel-sub">Charges to 100% once, then auto-restores 80% on next unplug.</div>
+            <!-- Travel Mode -->
+            <div class="ui-card travel-strip">
+              <div>
+                <div class="preset-name">Travel Mode (100% Top-Up)</div>
+                <div class="preset-desc">Auto-restores 80% limit as soon as you unplug</div>
               </div>
-              <button class="btn btn-sm btn-travel" id="demo-travel-btn" onclick="toggleDemoTravel()">Top Up</button>
+              <button class="ui-btn" id="demo-travel-btn" onclick="toggleDemoTravel()">Top Up</button>
             </div>
 
-            <!-- Presets Section -->
-            <div class="presets-section">
-              <div class="section-title">Charge Limit Presets</div>
-
-              <div class="preset-card active" id="preset-card-80" onclick="applyDemoPreset(80, 'Battery Health (80%)')">
-                <div class="preset-info">
-                  <div class="preset-header">
-                    <span class="preset-name">Battery Health (80%)</span>
-                    <span class="badge-active" id="badge-80">ACTIVE</span>
-                  </div>
-                  <div class="preset-desc">Recommended golden rule for daily AC plug-in use</div>
+            <!-- Live Power & Drain Telemetry Graph -->
+            <div class="ui-card graph-box">
+              <div class="graph-head">
+                <div>
+                  <div class="preset-name">Power &amp; Drain Telemetry</div>
+                  <div class="preset-desc" id="demo-graph-sub">Live Power Flow (Watts)</div>
                 </div>
-                <button class="btn btn-sm btn-apply" id="btn-80">Active</button>
+                <div class="graph-pills">
+                  <button class="pill-toggle active" id="demo-tab-watts" onclick="setDemoGraphMode('Watts')">W</button>
+                  <button class="pill-toggle" id="demo-tab-percent" onclick="setDemoGraphMode('Percentage')">%</button>
+                </div>
               </div>
 
-              <div class="preset-card" id="preset-card-85" onclick="applyDemoPreset(85, 'Balanced Adaptive (85%)')">
-                <div class="preset-info">
-                  <div class="preset-header">
-                    <span class="preset-name">Balanced Adaptive (85%)</span>
-                    <span class="badge-active" id="badge-85" style="display:none;">ACTIVE</span>
-                  </div>
-                  <div class="preset-desc">Balances extra mobility with thermal cell protection</div>
-                </div>
-                <button class="btn btn-sm btn-apply" id="btn-85">Apply</button>
+              <div class="mini-stats">
+                <div class="mini-stat"><span>Live Flow</span><strong id="demo-graph-flow">0.0 W</strong></div>
+                <div class="mini-stat"><span>Avg Drain</span><strong class="amber" id="demo-graph-drain">14.2 W</strong></div>
+                <div class="mini-stat"><span>Peak Charge</span><strong class="emerald" id="demo-graph-peak">+45.0 W</strong></div>
               </div>
 
-              <div class="preset-card" id="preset-card-100" onclick="applyDemoPreset(100, 'Full Capacity (100%)')">
-                <div class="preset-info">
-                  <div class="preset-header">
-                    <span class="preset-name">Full Capacity (100%)</span>
-                    <span class="badge-active" id="badge-100" style="display:none;">ACTIVE</span>
-                  </div>
-                  <div class="preset-desc">Charges to maximum capacity for long travel off the charger</div>
-                </div>
-                <button class="btn btn-sm btn-apply" id="btn-100">Apply</button>
+              <div class="canvas-holder">
+                <canvas id="demo-telemetry-canvas" width="380" height="96"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings & Advanced Preview Panel -->
+          <div class="app-body" id="demo-panel-settings" style="display:none;">
+            <div class="ui-card">
+              <div class="settings-heading">Startup &amp; Tray Behavior</div>
+              <div class="setting-row">
+                <div><div class="preset-name">Start with Windows</div><div class="preset-desc">Launch automatically when signing in</div></div>
+                <span class="mock-switch on"></span>
+              </div>
+              <div class="setting-row">
+                <div><div class="preset-name">Start minimized to system tray</div><div class="preset-desc">Silent boot with live percentage badge</div></div>
+                <span class="mock-switch on"></span>
+              </div>
+              <div class="setting-row">
+                <div><div class="preset-name">Single-click tray icon to reopen</div><div class="preset-desc">Instant access from the taskbar</div></div>
+                <span class="mock-switch on"></span>
               </div>
             </div>
 
-            <!-- Ko-fi banner in mockup -->
-            <div class="app-card kofi-card">
-              <div class="kofi-left">
-                <div class="kofi-title">❤️ Support Development</div>
-                <div class="kofi-sub">Help keep ChargeHold open-source and free!</div>
+            <div class="ui-card">
+              <div class="settings-heading">Advanced Power &amp; Dual-Battery</div>
+              <div class="setting-row">
+                <div><div class="preset-name">Dual-Battery Target</div><div class="preset-desc">ThinkPad T440/T480 Power Bridge</div></div>
+                <span class="chip-tag">All Batteries</span>
               </div>
-              <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-sm btn-kofi-sm">Donate</a>
+              <div class="slider-demo">
+                <div class="slider-labels"><span>Custom Stop Limit</span><strong class="emerald" id="demo-slider-val">80%</strong></div>
+                <input type="range" min="50" max="95" value="80" aria-label="Custom Stop Limit Demo" oninput="document.getElementById('demo-slider-val').textContent=this.value+'%'">
+              </div>
+            </div>
+
+            <div class="ui-card">
+              <div class="settings-heading">Hardware &amp; Diagnostics</div>
+              <div class="preset-desc">Controller: Native BIOS / ACPI WMI Driver • One-click Windows <code>powercfg /batteryreport</code> &amp; sanitized diagnostics export.</div>
             </div>
           </div>
         </div>
@@ -414,300 +382,314 @@
     </div>
   </header>
 
-  <!-- The Science Section -->
-  <section class="section science-section" id="science">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Lithium Battery Chemistry</span>
-        <h2 class="section-title-large">Why does keeping your laptop at 100% kill it?</h2>
-        <p class="section-lead">
-          Modern laptops use high-density Lithium Polymer / Ion batteries. When kept at 100% on AC power, cell voltage is pushed to 4.35V+, accelerating cathode oxidation and permanent capacity degradation.
-        </p>
-      </div>
-
-      <div class="comparison-grid">
-        <div class="comp-card danger">
-          <div class="comp-badge">Standard Windows Behavior</div>
-          <div class="comp-title">Locked at 100% on AC</div>
-          <ul class="comp-list">
-            <li><strong>4.35V – 4.40V</strong> continuous high-voltage strain</li>
-            <li>Electrolyte decomposition &amp; cathode cracking</li>
-            <li>Degrades to ~70% health in just 12 to 18 months</li>
-            <li>Significant risk of <strong>battery swelling / pillowing</strong></li>
-          </ul>
+  <main>
+    <!-- Science Section: Why 80%? -->
+    <section class="section" id="science">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Lithium-Ion Chemistry</span>
+          <h2 class="section-title">Why capping at 80% doubles battery lifespan</h2>
+          <p class="section-lead">Holding lithium cells at 100% (~4.20V) while warm on desk AC power causes rapid cathode oxidation and swelling. Holding at 80% (~4.05V) engages motherboard AC passthrough.</p>
         </div>
 
-        <div class="comp-card success">
-          <div class="comp-badge highlight">With ChargeHold</div>
-          <div class="comp-title">Gated at 80% with AC Passthrough</div>
-          <ul class="comp-list">
-            <li><strong>~4.05V</strong> optimal resting cell voltage</li>
-            <li>Motherboard switches power entirely to wall adapter</li>
-            <li>Retains <strong>90%+ health after 3–4 years</strong> of daily use</li>
-            <li>Near-zero heat generation and zero micro-cycling wear</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features Grid -->
-  <section class="section features-section" id="features">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Engineered for Performance</span>
-        <h2 class="section-title-large">Everything you need. Nothing you don't.</h2>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon">🛡️</div>
-          <h3>Native BIOS / ACPI Control</h3>
-          <p>ChargeHold communicates directly with your laptop's Embedded Controller via WMI, setting hardware thresholds in BIOS NVRAM.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">⚡</div>
-          <h3>Zero-Latency Optimistic UI</h3>
-          <p>Instantaneous visual feedback with 0 ms lag. All hardware queries run asynchronously in the background so your app never freezes.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">✈️</div>
-          <h3>Smart Travel Mode</h3>
-          <p>Need 100% for a flight? Click Travel Mode. ChargeHold will top you up to 100% and automatically revert back to 80% as soon as you unplug.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">📊</div>
-          <h3>Hardware Telemetry &amp; Dual-Battery</h3>
-          <p>Inspect real-time charger input (+W), discharge drain (-W), cell voltage (V), cycle counts, and per-pack stats on dual-battery laptops.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">🎯</div>
-          <h3>Dynamic Taskbar Tray Icon</h3>
-          <p>See your live battery percentage badge right next to the Windows clock with color-coded status rings for active gating, charging, or discharging.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">🪶</div>
-          <h3>Lightweight &amp; Ad-Free</h3>
-          <p>Built on .NET 9 and Windows 11 Fluent UI. No telemetries, no trackers, no accounts, and takes less than 20 MB of system memory.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Supported Laptop Brands -->
-  <section class="section compatibility-section" id="compatibility">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Universal Hardware Support</span>
-        <h2 class="section-title-large">Built for your laptop</h2>
-        <p class="section-lead">ChargeHold natively interfaces with proprietary ACPI firmware across major manufacturers:</p>
-      </div>
-
-      <div class="brands-grid">
-        <div class="brand-card">
-          <div class="brand-logo-name">HP</div>
-          <div class="brand-method">HP Battery Health Manager</div>
-          <div class="brand-detail">Native BIOS setting interface via <code>root\HP\InstrumentedBIOS</code></div>
-          <div class="brand-status supported">● Supported (80%, 85%, 100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">ASUS</div>
-          <div class="brand-method">ASUS ATKACPI / WMI (G-Helper)</div>
-          <div class="brand-detail">Direct <code>\\.\ATKACPI</code> &amp; WMNB <code>0x00120057</code> control with custom sliders</div>
-          <div class="brand-status supported">● Supported (40%–100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Lenovo</div>
-          <div class="brand-method">ThinkPad Dual-Battery &amp; IdeaPad/Legion</div>
-          <div class="brand-detail"><code>\\.\IBMPmDrv</code> + <code>PWRMGRV</code> for ThinkPad (T440/T480/X1) &amp; <code>\\.\EnergyDrv</code> Conservation</div>
-          <div class="brand-status supported">● Supported (40%–100% &amp; Dual Pack)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Dell</div>
-          <div class="brand-method">Dell Command | DCIM Sysman</div>
-          <div class="brand-detail">Custom Start/Stop, Primarily AC Use, and Adaptive modes via <code>DCIM_BIOSService</code></div>
-          <div class="brand-status supported">● Supported (55%–100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Acer</div>
-          <div class="brand-method">Acer Care Center / AcerSense</div>
-          <div class="brand-detail">Direct hardware 80% cap via <code>root\wmi:BatteryControl</code></div>
-          <div class="brand-status supported">● Supported (80%, 100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Samsung</div>
-          <div class="brand-method">Samsung Battery Life Extender</div>
-          <div class="brand-detail">Galaxy Book 80% / 85% protection via Samsung Settings WMI &amp; Registry</div>
-          <div class="brand-status supported">● Supported (80%, 85%, 100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Surface</div>
-          <div class="brand-method">Microsoft Surface UEFI</div>
-          <div class="brand-detail">Native UEFI Battery Limit mode for Pro, Laptop, and Book</div>
-          <div class="brand-status supported">● Supported (50%, 80%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">LG Gram</div>
-          <div class="brand-method">LG Control Center</div>
-          <div class="brand-detail">Battery Care 80% extender mode via LG ACPI interface</div>
-          <div class="brand-status supported">● Supported (80%, 100%)</div>
-        </div>
-
-        <div class="brand-card">
-          <div class="brand-logo-name">Universal</div>
-          <div class="brand-method">Smart Alert Monitor</div>
-          <div class="brand-detail">Intelligent audio-visual threshold notifications for all Windows laptops</div>
-          <div class="brand-status supported">● Universal Fallback</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Download & Installation -->
-  <section class="section install-section" id="install">
-    <div class="container">
-      <div class="install-box">
-        <h2 class="install-title">Get ChargeHold Today</h2>
-        <p class="install-subtitle">Free, open-source, and ready for Windows 10 &amp; Windows 11 (22H2+)</p>
-
-        <div class="download-methods">
-          <div class="method-card">
-            <div class="method-badge">Recommended</div>
-            <h3>Windows Installer &amp; Portable .exe</h3>
-            <p>Download <strong>ChargeHold-Setup-v1.5.0.exe</strong> (with silent tray startup option) or the standalone portable <strong>ChargeHold.exe</strong>.</p>
-            <a href="https://github.com/softwarebrotherhood/ChargeHold/releases" class="btn btn-primary btn-block">Download v1.5.0 Release</a>
+        <div class="science-grid">
+          <div class="science-card bad">
+            <div class="science-badge">Without ChargeHold</div>
+            <h3>Plugged in at 100% all day</h3>
+            <div class="meter-block">
+              <div class="meter-label"><span>Cell Voltage Stress</span><strong>4.20V (High)</strong></div>
+              <div class="meter-track"><div class="meter-bar bad" style="width: 96%;"></div></div>
+            </div>
+            <ul class="check-list bad">
+              <li>Continuous trickle micro-cycles wear out electrodes</li>
+              <li>Elevated heat accelerates capacity drop &amp; swelling</li>
+              <li>Often drops below <strong>70% health in 12–18 months</strong></li>
+            </ul>
           </div>
 
-          <div class="method-card">
-            <div class="method-badge">Developers</div>
-            <h3>Build From Source</h3>
-            <p>Clone the GitHub repository and run using .NET 9 SDK:</p>
-            <div class="code-block">
-              <code>git clone https://github.com/softwarebrotherhood/ChargeHold.git<br>dotnet run --project src/ChargeHold.UI</code>
+          <div class="science-card good">
+            <div class="science-badge">With ChargeHold (80%)</div>
+            <h3>Hardware cap + AC Passthrough</h3>
+            <div class="meter-block">
+              <div class="meter-label"><span>Cell Voltage Stress</span><strong>4.05V (Optimal)</strong></div>
+              <div class="meter-track"><div class="meter-bar good" style="width: 34%;"></div></div>
             </div>
-          </div>
-        </div>
-
-        <!-- Daily / Weekly GitHub Releases Download Statistics -->
-        <div class="download-stats-panel" id="download-stats">
-          <div class="download-stats-header">
-            <div class="download-stats-title">
-              <span>📊 Community Download Activity</span>
-            </div>
-            <span class="stats-sync-badge">Auto-updated daily at 23:55 UTC</span>
-          </div>
-
-          <div class="download-stats-grid">
-            <div class="dl-stat-card">
-              <div class="dl-stat-label">Today (Daily)</div>
-              <div class="dl-stat-value accent" id="stat-daily-downloads"><!-- STATS:DAILY_DOWNLOADS -->+13<!-- /STATS:DAILY_DOWNLOADS --></div>
-            </div>
-            <div class="dl-stat-card">
-              <div class="dl-stat-label">Last 7 Days (Weekly)</div>
-              <div class="dl-stat-value blue" id="stat-weekly-downloads"><!-- STATS:WEEKLY_DOWNLOADS -->+104<!-- /STATS:WEEKLY_DOWNLOADS --></div>
-            </div>
-            <div class="dl-stat-card">
-              <div class="dl-stat-label">All-Time Downloads</div>
-              <div class="dl-stat-value" id="stat-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->126<!-- /STATS:TOTAL_DOWNLOADS --></div>
-            </div>
-          </div>
-
-          <div class="dl-chart-section">
-            <div class="dl-chart-header">
-              <span>14-Day Daily Download Trend</span>
-              <span id="dl-breakdown-summary">Loading release breakdown...</span>
-            </div>
-            <div class="dl-bars-container" id="download-history-bars" aria-label="14-Day Daily Downloads Chart"></div>
-          </div>
-
-          <div class="download-stats-footer">
-            <span>Zero app telemetry — counted directly from GitHub Releases <code>download_count</code></span>
-            <span>Last sync: <strong id="stat-updated-at"><!-- STATS:UPDATED_AT -->2026-12-28 03:31 UTC<!-- /STATS:UPDATED_AT --></strong></span>
+            <ul class="check-list good">
+              <li>Motherboard runs directly from wall adapter (<strong>0.0 W</strong> draw)</li>
+              <li>Near-zero thermal stress during heavy workloads</li>
+              <li>Retains <strong>90%+ battery health after 3–4 years</strong></li>
+            </ul>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Frequently Asked Questions (SEO + GEO Rich Results) -->
-  <section class="section faq-section" id="faq">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Questions &amp; Answers</span>
-        <h2 class="section-title-large">Frequently Asked Questions</h2>
+    <!-- Bento Features Section -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Built for Windows 10 &amp; 11</span>
+          <h2 class="section-title">Everything you need. Zero bloatware.</h2>
+          <p class="section-lead">A compact, native Fluent UI experience replacing gigabyte-sized manufacturer utilities.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card featured">
+            <div class="bento-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Direct BIOS &amp; EC Hardware Control</h3>
+            <p>Speaks directly to vendor firmware interfaces (HP InstrumentedBIOS, ASUS ATKACPI, Lenovo IBMPmDrv &amp; EnergyDrv, Dell DCIM, Acer BatteryControl, Samsung, Surface, and LG Gram) so thresholds survive reboots and work even while powered off.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="7" y1="11" x2="7" y2="13"/><line x1="11" y1="11" x2="11" y2="13"/></svg>
+            </div>
+            <h3>Dual-Battery Support</h3>
+            <p>Full support for ThinkPad Power Bridge and multi-pack laptops — inspect internal &amp; external pack health individually and target Battery 1, Battery 2, or Both.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Real-Time Power &amp; Drain Graphs</h3>
+            <p>Live 60fps vector telemetry showing charger input (+W), discharge drain (-W), voltage (V), cycle count, and one-click Windows <code>powercfg /batteryreport</code>.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+            </div>
+            <h3>Smart Travel Mode</h3>
+            <p>Need 100% before a trip? Click Top Up once — ChargeHold charges to 100% and automatically restores your 80% health cap the moment you unplug.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h3>Silent Tray &amp; Instant Wakeup</h3>
+            <p>Starts minimized silently in your taskbar with a crisp percentage ring. Single-click the tray icon anytime to pop open your compact Dashboard.</p>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Private, Fast &amp; MIT Open Source</h3>
+            <p>Under 20 MB RAM, native Windows 11 Dark/Light theme, single-instance lock, zero ads, zero accounts, and reproducible GitHub Actions builds with SHA-256 checksums.</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="faq-list">
-        <details class="faq-item" open>
-          <summary>How do I limit my laptop battery charge to 80% on Windows 11 without manufacturer bloatware?</summary>
-          <p>Download and run <strong>ChargeHold</strong>, then click <strong>Apply</strong> on the 80% Battery Health preset. ChargeHold sets the charge threshold directly in your laptop's BIOS or Embedded Controller using native Windows vendor interfaces (HP InstrumentedBIOS, ASUS ATKACPI, Lenovo IBMPmDrv/EnergyDrv, Dell DCIM, Acer BatteryControl, Samsung, Surface, and LG Gram) without heavy background suites.</p>
-        </details>
+    <!-- Supported Hardware Matrix -->
+    <section class="section" id="compatibility">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Universal Hardware Compatibility</span>
+          <h2 class="section-title">Engineered for major Windows laptops</h2>
+          <p class="section-lead">Automatic hardware detection chooses the native driver for your laptop out of the box.</p>
+        </div>
 
-        <details class="faq-item">
-          <summary>Does ChargeHold support dual-battery laptops like ThinkPad T440 or T480?</summary>
-          <p>Yes. ChargeHold enumerates all installed batteries simultaneously, displays individual internal and external battery percentages and health cards on the Dashboard, and lets you target <strong>All Batteries</strong>, <strong>Battery 1</strong>, or <strong>Battery 2</strong> in Settings &amp; Advanced.</p>
-        </details>
+        <div class="brands-grid">
+          <div class="brand-tile">
+            <div class="brand-top"><h3>HP</h3><span class="status-pill">80% • 85% • 100%</span></div>
+            <div class="brand-sub">Battery Health Manager &amp; Battery Care</div>
+            <p>Native BIOS writes via <code>root\HP\InstrumentedBIOS</code> on ProBook, EliteBook, ZBook, Pavilion &amp; Envy.</p>
+          </div>
 
-        <details class="faq-item">
-          <summary>Which Windows laptop brands are compatible with ChargeHold?</summary>
-          <p>Direct hardware limiting supports <strong>HP</strong>, <strong>Lenovo</strong> (ThinkPad, IdeaPad, Legion, Yoga), <strong>ASUS</strong> (ROG, TUF, ZenBook, VivoBook), <strong>Dell</strong> (XPS, Latitude, Precision, Inspiron), <strong>Acer</strong> (Swift, Aspire, Nitro, Predator), <strong>Samsung Galaxy Book</strong>, <strong>Microsoft Surface</strong>, and <strong>LG Gram</strong>. Any other Windows laptop works via persistent Smart Alert Mode with tray notifications.</p>
-        </details>
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Lenovo</h3><span class="status-pill">40%–100% • Dual Pack</span></div>
+            <div class="brand-sub">ThinkPad IBMPmDrv &amp; IdeaPad EnergyDrv</div>
+            <p>Direct <code>\\.\IBMPmDrv</code> + <code>PWRMGRV</code> for ThinkPad (T440/T480/X1) &amp; Vantage-free <code>\\.\EnergyDrv</code> Conservation.</p>
+          </div>
 
-        <details class="faq-item">
-          <summary>Can ChargeHold start minimized in the Windows system tray automatically?</summary>
-          <p>Yes. Toggle <strong>Start with Windows</strong> and <strong>Start minimized to system tray</strong> under <strong>Settings &amp; Advanced</strong> (or check the startup task during installation). ChargeHold boots silently with <code>--minimized</code> and shows a live battery ring badge in your tray.</p>
-        </details>
+          <div class="brand-tile">
+            <div class="brand-top"><h3>ASUS</h3><span class="status-pill">40%–100% Custom</span></div>
+            <div class="brand-sub">ATKACPI (G-Helper) &amp; WMNB</div>
+            <p>Direct <code>\\.\ATKACPI</code> IOCTL &amp; <code>0x00120057</code> control for ROG, TUF, ZenBook &amp; VivoBook.</p>
+          </div>
 
-        <details class="faq-item">
-          <summary>Is ChargeHold free, open-source, and safe with zero telemetry?</summary>
-          <p>Yes. ChargeHold is 100% free, MIT-licensed open-source software compiled transparently via GitHub Actions with published <code>SHA256SUMS.txt</code> checksums. The desktop application contains zero ads, zero accounts, and zero telemetry.</p>
-        </details>
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Dell</h3><span class="status-pill">55%–100% Custom</span></div>
+            <div class="brand-sub">Dell Command | DCIM Sysman</div>
+            <p>Custom Start/Stop, Primarily AC Use &amp; Adaptive modes via <code>DCIM_BIOSService</code> on XPS, Latitude &amp; Precision.</p>
+          </div>
+
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Acer</h3><span class="status-pill">80% • 100%</span></div>
+            <div class="brand-sub">Acer Care Center / AcerSense</div>
+            <p>Direct hardware 80% cap via <code>root\wmi:BatteryControl</code> on Swift, Aspire, Nitro &amp; Predator.</p>
+          </div>
+
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Samsung</h3><span class="status-pill">80% • 85% • 100%</span></div>
+            <div class="brand-sub">Battery Life Extender</div>
+            <p>Galaxy Book hardware protection mode via Samsung Settings WMI &amp; Registry.</p>
+          </div>
+
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Surface</h3><span class="status-pill">50% • 80% • 100%</span></div>
+            <div class="brand-sub">Microsoft Surface UEFI</div>
+            <p>Native Surface UEFI Battery Limit via <code>root\surface</code> for docked &amp; mobile Surface PCs.</p>
+          </div>
+
+          <div class="brand-tile">
+            <div class="brand-top"><h3>LG Gram</h3><span class="status-pill">80% • 100%</span></div>
+            <div class="brand-sub">LG Control Center WMI</div>
+            <p>Battery Care 80% extender mode via <code>LG_BatteryManagement</code> ACPI interface.</p>
+          </div>
+
+          <div class="brand-tile">
+            <div class="brand-top"><h3>Any Laptop</h3><span class="status-pill neutral">50%–100% Alerts</span></div>
+            <div class="brand-sub">Persistent Smart Alert Mode</div>
+            <p>Universal fallback with Windows tray notifications &amp; optional sound chime on any Windows PC.</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Sponsor Callout Section -->
-  <section class="section sponsor-section">
-    <div class="container">
-      <div class="sponsor-card">
-        <div class="sponsor-icon">☕</div>
-        <h2>Support Independent Open-Source Development</h2>
-        <p>ChargeHold is completely free, ad-free, and independently developed by <strong>softwarebrotherhood</strong>. If ChargeHold saved your laptop's battery, consider buying a coffee on Ko-fi to support ongoing maintenance and new hardware providers!</p>
-        <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-kofi btn-large">
-          <svg class="kofi-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-          Donate on Ko-fi
-        </a>
+    <!-- Download & Live Community Stats -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="download-shell">
+          <div class="section-head compact">
+            <span class="section-kicker">Windows 10 &amp; Windows 11 (x64)</span>
+            <h2 class="section-title">Download ChargeHold v1.5.0</h2>
+            <p class="section-lead">100% free, open-source, MIT-licensed, and verified with SHA-256 checksums.</p>
+          </div>
+
+          <div class="download-cards">
+            <div class="dl-card primary-dl">
+              <span class="dl-badge">Recommended</span>
+              <h3>Windows Setup Installer &amp; Portable</h3>
+              <p>Install <strong>ChargeHold-Setup-v1.5.0.exe</strong> (with optional silent tray startup) or grab the single-file portable <strong>ChargeHold.exe</strong>.</p>
+              <a href="https://github.com/softwarebrotherhood/ChargeHold/releases/latest" class="btn btn-primary btn-full">Download Latest Release (v1.5.0)</a>
+            </div>
+
+            <div class="dl-card">
+              <span class="dl-badge muted">Developers</span>
+              <h3>Build &amp; Test From Source</h3>
+              <p>Inspect the full .NET 9 C# source code and build locally:</p>
+              <pre class="code-box"><code>git clone https://github.com/softwarebrotherhood/ChargeHold.git
+dotnet test ChargeHold.sln
+dotnet run --project src/ChargeHold.UI</code></pre>
+            </div>
+          </div>
+
+          <!-- Daily / Weekly GitHub Releases Download Statistics -->
+          <div class="stats-panel" id="download-stats">
+            <div class="stats-head">
+              <h3>Community Download Activity</h3>
+              <span class="sync-pill">Synced daily from GitHub Releases</span>
+            </div>
+
+            <div class="stats-kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-label">Today (Daily)</span>
+                <span class="kpi-value emerald" id="stat-daily-downloads"><!-- STATS:DAILY_DOWNLOADS -->+13<!-- /STATS:DAILY_DOWNLOADS --></span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Last 7 Days (Weekly)</span>
+                <span class="kpi-value sky" id="stat-weekly-downloads"><!-- STATS:WEEKLY_DOWNLOADS -->+104<!-- /STATS:WEEKLY_DOWNLOADS --></span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">All-Time Downloads</span>
+                <span class="kpi-value" id="stat-total-downloads"><!-- STATS:TOTAL_DOWNLOADS -->126<!-- /STATS:TOTAL_DOWNLOADS --></span>
+              </div>
+            </div>
+
+            <div class="trend-card">
+              <div class="trend-head">
+                <span>14-Day Daily Download Trend</span>
+                <span id="dl-breakdown-summary">Loading release breakdown...</span>
+              </div>
+              <div class="dl-bars-container" id="download-history-bars" aria-label="14-Day Daily Downloads Chart"></div>
+            </div>
+
+            <div class="stats-foot">
+              <span>Zero app telemetry — counted purely from GitHub Releases <code>download_count</code></span>
+              <span>Last sync: <strong id="stat-updated-at"><!-- STATS:UPDATED_AT -->2026-12-28 03:31 UTC<!-- /STATS:UPDATED_AT --></strong></span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- FAQ Section (Matches JSON-LD FAQPage 1:1) -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Questions &amp; Answers</span>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-stack">
+          <details class="faq-card" open>
+            <summary>How do I limit my laptop battery charge to 80% on Windows 11 without manufacturer bloatware?</summary>
+            <p>Download and run <strong>ChargeHold</strong>, then click <strong>Apply</strong> on the 80% Battery Health preset. ChargeHold sets the charge threshold directly in your laptop's BIOS or Embedded Controller using native Windows vendor interfaces (HP InstrumentedBIOS, ASUS ATKACPI, Lenovo IBMPmDrv/EnergyDrv, Dell DCIM, Acer BatteryControl, Samsung, Surface, and LG Gram) without heavy background suites.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>Does ChargeHold support dual-battery laptops like ThinkPad T440 or T480?</summary>
+            <p>Yes. ChargeHold enumerates all installed batteries simultaneously, displays individual internal and external battery percentages and health cards on the Dashboard, and lets you target <strong>All Batteries</strong>, <strong>Battery 1</strong>, or <strong>Battery 2</strong> in Settings &amp; Advanced.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>Which Windows laptop brands are compatible with ChargeHold?</summary>
+            <p>Direct hardware limiting supports <strong>HP</strong>, <strong>Lenovo</strong> (ThinkPad, IdeaPad, Legion, Yoga), <strong>ASUS</strong> (ROG, TUF, ZenBook, VivoBook), <strong>Dell</strong> (XPS, Latitude, Precision, Inspiron), <strong>Acer</strong> (Swift, Aspire, Nitro, Predator), <strong>Samsung Galaxy Book</strong>, <strong>Microsoft Surface</strong>, and <strong>LG Gram</strong>. Any other Windows laptop works via persistent Smart Alert Mode with tray notifications.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>Can ChargeHold start minimized in the Windows system tray automatically?</summary>
+            <p>Yes. Toggle <strong>Start with Windows</strong> and <strong>Start minimized to system tray</strong> under <strong>Settings &amp; Advanced</strong> (or check the startup task during installation). ChargeHold boots silently with <code>--minimized</code> and shows a live battery ring badge in your tray.</p>
+          </details>
+
+          <details class="faq-card">
+            <summary>Is ChargeHold free, open-source, and safe with zero telemetry?</summary>
+            <p>Yes. ChargeHold is 100% free, MIT-licensed open-source software compiled transparently via GitHub Actions with published <code>SHA256SUMS.txt</code> checksums. The desktop application contains zero ads, zero accounts, and zero telemetry.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Donate Callout -->
+    <section class="section">
+      <div class="container">
+        <div class="donate-banner">
+          <div class="donate-heart" aria-hidden="true">♥</div>
+          <h2>Support Independent Open-Source Development</h2>
+          <p>ChargeHold is 100% free, ad-free, and maintained independently by <strong>SoftwareBrotherHood</strong>. If it helped extend your laptop's battery life, consider buying a coffee on Ko-fi.</p>
+          <div class="donate-actions">
+            <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-donate-lg">Donate on Ko-fi</a>
+            <a href="https://github.com/softwarebrotherhood/ChargeHold" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">Star on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- Footer -->
   <footer class="footer">
-    <div class="container footer-content">
-      <div class="footer-left">
-        <div class="footer-brand">ChargeHold</div>
-        <p>An open-source project by <a href="https://github.com/softwarebrotherhood" target="_blank" rel="noopener">softwarebrotherhood</a>. Licensed under MIT.</p>
+    <div class="container footer-inner">
+      <div class="footer-brand-wrap">
+        <div class="footer-brand">
+          <img src="assets/icon.png" width="22" height="22" alt="" class="brand-icon">
+          <span>ChargeHold</span>
+        </div>
+        <p>Open-source MIT software by <a href="https://github.com/softwarebrotherhood" target="_blank" rel="noopener">SoftwareBrotherHood</a>.</p>
       </div>
 
       <div class="footer-links">
         <a href="https://github.com/softwarebrotherhood/ChargeHold" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/softwarebrotherhood/ChargeHold/releases/latest" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/softwarebrotherhood/ChargeHold/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        <a href="https://github.com/softwarebrotherhood/ChargeHold/issues" target="_blank" rel="noopener">Report Issue</a>
-        <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener">Donate on Ko-fi</a>
+        <a href="https://github.com/softwarebrotherhood/ChargeHold/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener">Donate</a>
       </div>
     </div>
   </footer>
