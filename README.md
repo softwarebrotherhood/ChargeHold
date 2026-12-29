@@ -89,6 +89,14 @@ Open **Settings & Advanced → Copy Info** to copy a sanitized hardware summary 
 
 ---
 
+## Disclaimer & Limitation of Liability
+
+**ChargeHold** is free, open-source software provided **"AS IS"**, without warranty of any kind, express or implied, under the [MIT License](LICENSE). Because ChargeHold interfaces with low-level hardware power management drivers, ACPI/WMI interfaces, Windows Registry keys, and laptop BIOS/Embedded Controller settings, you use this software **strictly at your own risk**.
+
+The author (**SoftwareBrotherHood**) and contributors assume **no responsibility or liability** for any hardware damage, battery wear, firmware/BIOS issues, data loss, warranty impact, or unexpected system behavior resulting from the use or misuse of this application. Always verify compatibility with your laptop manufacturer's guidelines before modifying power or BIOS settings.
+
+---
+
 ## Changelog & Support
 
 - See [CHANGELOG.md](CHANGELOG.md) for release history.
