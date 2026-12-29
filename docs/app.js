@@ -1,4 +1,4 @@
-// ChargeHold v1.5.0 Interactive Mockup, Live Stats & Theme Engine
+// ChargeHold v1.6.0 Interactive Mockup, Live Stats & Theme Engine
 
 let currentThreshold = 80;
 let isTravelMode = false;

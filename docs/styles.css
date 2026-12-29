@@ -1,4 +1,4 @@
-/* ChargeHold v1.5.0 — Studio Product Showcase Design System */
+/* ChargeHold v1.6.0 — Studio Product Showcase Design System */
 
 :root {
   --bg: #070b14;
@@ -417,7 +417,7 @@ code {
   background: var(--border);
 }
 
-/* Interactive v1.5.0 App Window Preview */
+/* Interactive v1.6.0 App Window Preview */
 .app-frame {
   background: var(--surface-strong);
   border: 1px solid var(--border);

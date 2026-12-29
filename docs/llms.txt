@@ -10,7 +10,7 @@
 - License: MIT (100% Free & Open Source)
 - Developer / Publisher: SoftwareBrotherHood
 
-## Key Capabilities (v1.5.0)
+## Key Capabilities (v1.6.0)
 - Hardware BIOS/EC battery charge limit control (40%–100%) with AC passthrough (0.0 W battery wear while plugged in)
 - Dual-battery laptop support (e.g., ThinkPad T440/T450/T460/T470/T480 Power Bridge): detects both internal and external packs and supports Battery 1, Battery 2, or Both targeting
 - Clean Dashboard (hero battery card, quick presets, Travel Mode, live wattage/percentage graphs) + dedicated Settings & Advanced tab (custom stop/start hysteresis sliders, silent tray boot, elevation helper, diagnostics export)
@@ -33,6 +33,6 @@
 - All Other Windows Laptops: Persistent Smart Alert Monitor with Windows tray notifications and optional chime
 
 ## Installation
-1. Download `ChargeHold-Setup-v1.5.0.exe` (Windows Installer with optional minimized startup) or `ChargeHold.exe` (standalone portable single-file executable) from https://github.com/softwarebrotherhood/ChargeHold/releases/latest.
+1. Download `ChargeHold-Setup-v1.6.0.exe` (Windows 10/11 64-bit Installer with optional minimized startup) or `ChargeHold-Portable-v1.6.0.exe` (standalone portable single-file executable) from https://github.com/softwarebrotherhood/ChargeHold/releases/latest.
 2. Verify file integrity using the accompanying `SHA256SUMS.txt`.
 3. Run on Windows 10 or Windows 11 (x64). Administrator rights are recommended for BIOS/EC firmware writes.
