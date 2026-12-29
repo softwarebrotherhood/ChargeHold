@@ -4,7 +4,7 @@ let currentThreshold = 80;
 let isTravelMode = false;
 
 const THEME_STORAGE_KEY = 'chargehold-theme';
-let webTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'auto';
+let webTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
 
 function initTheme() {
   applyWebTheme(webTheme);
@@ -35,7 +35,7 @@ function applyWebTheme(mode) {
 }
 
 function cycleWebTheme() {
-  const next = webTheme === 'auto' ? 'dark' : webTheme === 'dark' ? 'light' : 'auto';
+  const next = webTheme === 'dark' ? 'light' : webTheme === 'light' ? 'auto' : 'dark';
   localStorage.setItem(THEME_STORAGE_KEY, next);
   applyWebTheme(next);
 }

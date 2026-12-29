@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,8 +160,8 @@
       </div>
 
       <div class="nav-actions">
-        <button id="theme-toggle" class="icon-btn" title="Switch Theme (Auto / Dark / Light)" aria-label="Toggle color theme" onclick="cycleWebTheme()">
-          <span id="theme-icon">🌓</span>
+        <button id="theme-toggle" class="icon-btn" title="Switch Theme (Dark / Light / Auto)" aria-label="Toggle color theme" onclick="cycleWebTheme()">
+          <span id="theme-icon">🌙</span>
         </button>
         <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-donate-sm">
           <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -667,6 +667,18 @@ dotnet run --project src/ChargeHold.UI</code></pre>
             <a href="https://ko-fi.com/softwarebrotherhood" target="_blank" rel="noopener" class="btn btn-donate-lg">Donate on Ko-fi</a>
             <a href="https://github.com/softwarebrotherhood/ChargeHold" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">Star on GitHub</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disclaimer & Limitation of Liability -->
+    <section class="disclaimer-section" id="disclaimer" aria-label="Disclaimer">
+      <div class="container">
+        <div class="disclaimer-card">
+          <h3>Disclaimer &amp; Use at Your Own Risk</h3>
+          <p>
+            <strong>ChargeHold</strong> is free, open-source software provided <strong>"AS IS"</strong> without warranty of any kind under the <a href="https://github.com/softwarebrotherhood/ChargeHold/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>. Because ChargeHold interacts with low-level laptop BIOS/UEFI, Embedded Controller (EC), ACPI/WMI drivers, and Windows power settings, you install and use this software strictly at your own risk. <strong>SoftwareBrotherHood</strong> and its contributors assume no responsibility or liability for any hardware damage, battery issues, firmware/BIOS behavior, data loss, or warranty effects arising from the use or misuse of this tool. ChargeHold is an independent open-source project and is not affiliated with HP, Lenovo, ASUS, Dell, Acer, Samsung, Microsoft, or LG.
+          </p>
         </div>
       </div>
     </section>
