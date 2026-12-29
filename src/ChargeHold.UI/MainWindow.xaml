@@ -515,10 +515,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Start with Windows" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Launch ChargeHold automatically when you sign in"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center" />
                             </Grid>
@@ -529,10 +529,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Start minimized to system tray" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Start silently in the background without opening the main window"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding StartMinimized}" VerticalAlignment="Center" />
                             </Grid>
@@ -543,10 +543,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Minimize to tray on close" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Keep monitoring battery health when closing the window"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding MinimizeToTrayOnClose}" VerticalAlignment="Center" />
                             </Grid>
@@ -568,10 +568,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Windows tray notifications" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Master switch for all desktop battery &amp; charger popups"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding EnableNotifications}" VerticalAlignment="Center" />
                             </Grid>
@@ -582,10 +582,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Low battery warning" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Alert when discharging drops to your minimum level"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding NotifyLowBattery}" VerticalAlignment="Center" />
                             </Grid>
@@ -616,10 +616,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Charge limit reached alert" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Notify when charging hits your selected limit (e.g. 80% or 100%)"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding NotifyChargeReached}" VerticalAlignment="Center" />
                             </Grid>
@@ -630,10 +630,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Charger plug &amp; unplug alerts" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Show an instant notification when AC power is connected or removed"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding NotifyPlugUnplug}" VerticalAlignment="Center" />
                             </Grid>
@@ -644,10 +644,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="Alert chime sound" FontWeight="SemiBold" FontSize="13" />
                                     <TextBlock Text="Play a gentle system sound when battery alerts trigger"
-                                               FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                               FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" IsChecked="{Binding EnableAlertSound}" VerticalAlignment="Center" />
                             </Grid>
@@ -667,10 +667,10 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
                                 <TextBlock Text="Theme Mode" FontWeight="SemiBold" FontSize="13" />
                                 <TextBlock Text="{Binding CurrentTheme, StringFormat='Current: {0} (saved automatically)'}"
-                                           FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                           FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                             <ui:Button Grid.Column="1" Appearance="Secondary" Command="{Binding ToggleThemeCommand}" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
