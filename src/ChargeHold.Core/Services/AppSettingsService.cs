@@ -89,5 +89,6 @@ public class AppSettingsService
         settings.SavedStartThresholdPercentage = Math.Clamp(settings.SavedStartThresholdPercentage, 30, Math.Max(30, settings.SavedThresholdPercentage - 5));
         settings.TravelRestoreThreshold = Math.Clamp(settings.TravelRestoreThreshold, 40, 95);
         settings.BatteryTargetIndex = Math.Clamp(settings.BatteryTargetIndex, 0, 2);
+        settings.LowBatteryThreshold = Math.Clamp(settings.LowBatteryThreshold, 10, 40);
     }
 }

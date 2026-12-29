@@ -15,9 +15,9 @@ public class GenericFallbackProvider : IBatteryProvider
     public bool IsSupported => true;
     public bool SupportsCustomThreshold => true;
     public bool SupportsDualBattery => true;
-    public int MinThreshold => 50;
+    public int MinThreshold => 40;
     public int MaxThreshold => 100;
-    public string CapabilityNote => "Alert-only mode: notifies you when battery reaches your target (no BIOS limit driver detected)";
+    public string CapabilityNote => "Alert-only mode: notifies you when battery reaches your target (40%–100%, no BIOS limit driver detected)";
 
     private int _threshold;
 

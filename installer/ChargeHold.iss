@@ -2,7 +2,7 @@
 ; Generates a professional Windows Setup Installer (.exe)
 
 #define MyAppName "ChargeHold"
-#define MyAppVersion "1.5.0"
+#define MyAppVersion "1.6.0"
 #define MyAppPublisher "SoftwareBrotherHood"
 #define MyAppURL "https://github.com/softwarebrotherhood/ChargeHold"
 #define MyAppExeName "ChargeHold.UI.exe"

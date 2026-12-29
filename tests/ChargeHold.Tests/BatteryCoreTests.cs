@@ -169,4 +169,131 @@ public class BatteryCoreTests
         s.SupportPromptDismissed = true; // Permanently dismissed
         Assert.False(s.ShouldShowSupportPrompt(now));
     }
+
+    [Fact]
+    public void BatteryAlertEvaluator_FiresPlugAndUnplugOncePerTransition_NotOnStartup()
+    {
+        var evaluator = new BatteryAlertEvaluator();
+        var settings = new AppSettings { NotifyPlugUnplug = true, NotifyLowBattery = false, NotifyChargeReached = false };
+
+        // Initial startup reading should NOT trigger a false plug/unplug notification
+        var first = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 60, IsPluggedIn = false, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Empty(first);
+
+        // Plugging charger in fires ChargerConnected
+        var plugged = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 60, IsPluggedIn = true, IsCharging = true, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Single(plugged);
+        Assert.Equal(BatteryAlertKind.ChargerConnected, plugged[0].Kind);
+
+        // Staying plugged in does NOT repeat
+        var stillPlugged = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 65, IsPluggedIn = true, IsCharging = true, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Empty(stillPlugged);
+
+        // Unplugging fires ChargerDisconnected
+        var unplugged = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 65, IsPluggedIn = false, IsDischarging = true, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Single(unplugged);
+        Assert.Equal(BatteryAlertKind.ChargerDisconnected, unplugged[0].Kind);
+    }
+
+    [Fact]
+    public void BatteryAlertEvaluator_FiresLowBatteryOnceWithHysteresisReset()
+    {
+        var evaluator = new BatteryAlertEvaluator();
+        var settings = new AppSettings { NotifyLowBattery = true, LowBatteryThreshold = 20, NotifyPlugUnplug = false };
+
+        // Above minimum -> no alert
+        Assert.Empty(evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 25, IsPluggedIn = false, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true));
+
+        // Drops to 20% -> fires LowBattery
+        var low = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 20, IsPluggedIn = false, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Single(low);
+        Assert.Equal(BatteryAlertKind.LowBattery, low[0].Kind);
+
+        // Drops further to 18% -> does NOT spam
+        Assert.Empty(evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 18, IsPluggedIn = false, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true));
+
+        // Plugging in resets cycle; unplugging again at 20% triggers fresh warning
+        evaluator.Evaluate(new BatterySnapshot { ChargePercentage = 21, IsPluggedIn = true, CurrentThresholdPercentage = 80 }, settings, true);
+        var lowAgain = evaluator.Evaluate(new BatterySnapshot { ChargePercentage = 20, IsPluggedIn = false, CurrentThresholdPercentage = 80 }, settings, true);
+        Assert.Single(lowAgain);
+        Assert.Equal(BatteryAlertKind.LowBattery, lowAgain[0].Kind);
+    }
+
+    [Fact]
+    public void BatteryAlertEvaluator_FiresChargeReached_ForHardwareAndFallbackModes()
+    {
+        var evaluator = new BatteryAlertEvaluator();
+        var settings = new AppSettings { NotifyChargeReached = true, NotifyPlugUnplug = false, NotifyLowBattery = false };
+
+        // Hardware-controlled laptop reaches 80%
+        var reached80 = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 80, IsPluggedIn = true, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Single(reached80);
+        Assert.Equal(BatteryAlertKind.ChargeTargetReached, reached80[0].Kind);
+
+        // Does not repeat at 80%
+        Assert.Empty(evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 80, IsPluggedIn = true, CurrentThresholdPercentage = 80 },
+            settings,
+            isHardwareControlled: true));
+
+        // Reset cycle (e.g. user enabled Travel Mode 100%) and hit 100%
+        evaluator.ResetHighAlertCycle();
+        var reached100 = evaluator.Evaluate(
+            new BatterySnapshot { ChargePercentage = 100, IsPluggedIn = true, CurrentThresholdPercentage = 100 },
+            settings,
+            isHardwareControlled: true);
+        Assert.Single(reached100);
+        Assert.Contains("100%", reached100[0].Title);
+    }
+
+    [Fact]
+    public void AppSettingsService_PersistsAndClampsNewAlertPreferences()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"chargehold_alerts_{Guid.NewGuid():N}.json");
+        try
+        {
+            var svc = new AppSettingsService(tempFile);
+            svc.Save(new AppSettings
+            {
+                NotifyLowBattery = true,
+                LowBatteryThreshold = 5, // Below minimum -> should clamp to 10
+                NotifyChargeReached = false,
+                NotifyPlugUnplug = true
+            });
+
+            var reloaded = svc.Load();
+            Assert.True(reloaded.NotifyLowBattery);
+            Assert.Equal(10, reloaded.LowBatteryThreshold);
+            Assert.False(reloaded.NotifyChargeReached);
+            Assert.True(reloaded.NotifyPlugUnplug);
+        }
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
 }

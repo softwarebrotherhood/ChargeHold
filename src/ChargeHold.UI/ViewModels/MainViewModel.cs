@@ -112,10 +112,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private bool _supportsCustomThreshold;
 
     [ObservableProperty]
-    private int _minThreshold = 50;
+    private int _minThreshold = 40;
 
     [ObservableProperty]
-    private int _maxThreshold = 95;
+    private int _maxThreshold = 100;
 
     [ObservableProperty]
     private int _customStopThreshold = 80;
@@ -151,6 +151,18 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool _enableAlertSound = true;
+
+    [ObservableProperty]
+    private bool _notifyLowBattery = true;
+
+    [ObservableProperty]
+    private int _lowBatteryThreshold = 20;
+
+    [ObservableProperty]
+    private bool _notifyChargeReached = true;
+
+    [ObservableProperty]
+    private bool _notifyPlugUnplug = true;
 
     [ObservableProperty]
     private string _currentTheme = "System";
@@ -199,9 +211,13 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _minimizeToTrayOnClose = saved.MinimizeToTrayOnClose;
         _enableNotifications = saved.EnableNotifications;
         _enableAlertSound = saved.EnableAlertSound;
+        _notifyLowBattery = saved.NotifyLowBattery;
+        _lowBatteryThreshold = Math.Clamp(saved.LowBatteryThreshold, 10, 40);
+        _notifyChargeReached = saved.NotifyChargeReached;
+        _notifyPlugUnplug = saved.NotifyPlugUnplug;
         _selectedThreshold = saved.SavedThresholdPercentage;
-        _customStopThreshold = Math.Clamp(saved.SavedThresholdPercentage, 50, 95);
-        _customStartThreshold = Math.Clamp(saved.SavedStartThresholdPercentage, 40, Math.Max(40, _customStopThreshold - 5));
+        _customStopThreshold = Math.Clamp(saved.SavedThresholdPercentage, 40, 100);
+        _customStartThreshold = Math.Clamp(saved.SavedStartThresholdPercentage, 30, Math.Max(30, _customStopThreshold - 5));
         _batteryTargetIndex = saved.BatteryTargetIndex;
         _batteryTargetLabel = FormatTargetLabel(_batteryTargetIndex);
         _isTravelMode = saved.IsTravelModeActive;
@@ -278,7 +294,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         _batteryManager = manager;
 
         manager.SnapshotUpdated += OnSnapshotUpdated;
-        manager.AlertTriggered += OnAlertTriggered;
+        manager.AlertEventTriggered += OnAlertEventTriggered;
         manager.TravelModeStateChanged += state => Application.Current?.Dispatcher?.Invoke(() => IsTravelMode = state);
         manager.TelemetryService.HistoryUpdated += OnHistoryUpdated;
 
@@ -304,7 +320,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
             CapabilityNote = provider.CapabilityNote;
             SupportsCustomThreshold = provider.SupportsCustomThreshold;
             MinThreshold = provider.MinThreshold;
-            MaxThreshold = Math.Min(95, provider.MaxThreshold);
+            MaxThreshold = provider.MaxThreshold;
+            CustomStopThreshold = Math.Clamp(SelectedThreshold, MinThreshold, MaxThreshold);
             ShowElevationPrompt = !IsAdministrator;
 
             if (IsHardwareControlled)
@@ -404,23 +421,36 @@ public partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnAlertTriggered(string message)
+    private void OnAlertEventTriggered(BatteryAlertEvent alert)
     {
         Application.Current?.Dispatcher?.Invoke(() =>
         {
-            StatusFeedback = message;
-            ShowBanner(message, "#F59E0B");
+            StatusFeedback = alert.Message;
+            ShowBanner(alert.Message, alert.AccentHex);
 
             if (EnableNotifications)
             {
-                TrayNotificationRequested?.Invoke("ChargeHold Battery Alert", message);
+                TrayNotificationRequested?.Invoke(alert.Title, alert.Message);
             }
 
-            if (EnableAlertSound)
+            if (EnableAlertSound && alert.PlayChime)
             {
                 try { SystemSounds.Asterisk.Play(); } catch { }
             }
         });
+    }
+
+    public async Task HandlePowerModeChangedAsync()
+    {
+        if (_batteryManager == null) return;
+        try
+        {
+            // Give Windows ACPI/WMI a brief moment to update AC online state
+            await Task.Delay(200);
+            var snap = await Task.Run(() => _batteryManager.RefreshSnapshotAsync());
+            Application.Current?.Dispatcher?.Invoke(() => UpdateFromSnapshot(snap));
+        }
+        catch { }
     }
 
     private void ShowBanner(string message, string accentHex)
@@ -481,6 +511,33 @@ public partial class MainViewModel : ObservableObject, IDisposable
         SaveCurrentSettings();
     }
 
+    partial void OnNotifyLowBatteryChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+        if (value) _batteryManager?.ResetLowAlertCycle();
+    }
+
+    partial void OnLowBatteryThresholdChanged(int value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+        _batteryManager?.ResetLowAlertCycle();
+    }
+
+    partial void OnNotifyChargeReachedChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+        if (value) _batteryManager?.ResetHighAlertCycle();
+    }
+
+    partial void OnNotifyPlugUnplugChanged(bool value)
+    {
+        if (_isInitializing) return;
+        SaveCurrentSettings();
+    }
+
     partial void OnCustomStopThresholdChanged(int value)
     {
         if (CustomStartThreshold > value - 5)
@@ -497,6 +554,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
         s.MinimizeToTrayOnClose = MinimizeToTrayOnClose;
         s.EnableNotifications = EnableNotifications;
         s.EnableAlertSound = EnableAlertSound;
+        s.NotifyLowBattery = NotifyLowBattery;
+        s.LowBatteryThreshold = Math.Clamp(LowBatteryThreshold, 10, 40);
+        s.NotifyChargeReached = NotifyChargeReached;
+        s.NotifyPlugUnplug = NotifyPlugUnplug;
         s.BatteryTargetIndex = BatteryTargetIndex;
         s.PreferredGraphMode = GraphMode;
         _settingsService.Save(s);

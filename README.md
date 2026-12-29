@@ -36,7 +36,7 @@
 | **Samsung** *(Galaxy Book)* | Samsung Battery Life Extender | `80%`, `85%`, `100%` | Hardware protection mode |
 | **Microsoft Surface** | `root\surface` UEFI Limit | `50%`, `80%`, `100%` | Kiosk/dock & smart charging thresholds |
 | **LG Gram** | `root\WMI:LG_BatteryManagement` | `80%`, `100%` | LG Battery Care extender mode |
-| **All Other Windows Laptops** | Persistent Smart Alert Monitor | Custom `50%–100%` | Windows tray alerts & optional sound chime |
+| **All Other Windows Laptops** | Persistent Smart Alert Monitor | Custom `40%–100%` | Windows tray alerts & optional sound chime |
 
 ---
 
@@ -45,6 +45,7 @@
 - **Clean Dashboard + Settings & Advanced View:** Everyday charge presets, Travel Mode, and live telemetry graph upfront; custom sliders, hysteresis, dual-battery targeting, startup options, and diagnostics tucked neatly inside **Settings & Advanced**.
 - **Dual-Battery Support:** Detects both internal and external packs simultaneously (e.g., ThinkPad T440/T480), showing per-battery health & charge cards and independent target controls.
 - **Real-Time Power & Drain Graphs:** Hardware-accelerated vector graph showing charger input (`+W`), discharge drain (`-W`), `0.0 W` AC passthrough, cell voltage (`V`), and cycle counts.
+- **Smart Battery & Charger Notifications:** Configurable **Low Battery warning** (default `20%`, adjustable `10%–40%`), **Charge Limit Reached** notifications (`80%`, `100%`, or custom), and instant **AC charger plug / unplug** alerts.
 - **Smart Travel Mode (100% Top-Up):** Temporarily charges to 100% for travel and automatically restores your 80% health limit as soon as you unplug AC power.
 - **Start Minimized to System Tray:** Silent background boot (`--minimized`) with a color-coded live percentage ring in the Windows taskbar tray and single-instance wakeup.
 - **Native Dark & Light Fluent Theme:** Automatically adapts in real time to your Windows 10/11 system theme.
@@ -55,7 +56,7 @@
 ## Quick Install
 
 ### Option 1: Windows Setup Installer or Portable `.exe` (Recommended)
-1. Download **`ChargeHold-Setup-v1.5.0.exe`** (Windows Installer with optional silent tray startup) or **`ChargeHold.exe`** (standalone portable binary) from [GitHub Releases](https://github.com/softwarebrotherhood/ChargeHold/releases/latest).
+1. Download **`ChargeHold-Setup-v1.6.0.exe`** (Windows 10/11 64-bit Installer with optional silent tray startup) or **`ChargeHold-Portable-v1.6.0.exe`** (single-file portable binary, no install needed) from [GitHub Releases](https://github.com/softwarebrotherhood/ChargeHold/releases/latest).
 2. Run as Administrator for BIOS/EC hardware threshold writes (or click **Restart as Admin** inside *Settings & Advanced*).
 
 ### Option 2: Build & Test From Source (.NET 9 SDK)

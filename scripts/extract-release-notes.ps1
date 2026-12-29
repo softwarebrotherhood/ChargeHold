@@ -26,7 +26,7 @@ if (-not (Test-Path $ChangelogPath)) {
     throw "CHANGELOG.md not found at '$ChangelogPath'"
 }
 
-$content = Get-Content -Path $ChangelogPath -Raw
+$content = Get-Content -Path $ChangelogPath -Raw -Encoding UTF8
 
 # Clean version string (remove leading 'v' if present)
 if ($Version) {
@@ -58,9 +58,10 @@ $finalNotes = @"
 $notes
 
 ---
-### Downloads & Verification
-- **Installer (.exe):** `ChargeHold-Setup-v$cleanVersion.exe` (Recommended)
-- **Standalone Portable:** `ChargeHold.exe` (Single-file, self-contained)
+### Downloads & Verification (Windows 10 / 11 64-bit)
+- **Windows Installer (.exe):** ``ChargeHold-Setup-v$cleanVersion.exe`` (Recommended)
+- **Portable Executable (.exe):** ``ChargeHold-Portable-v$cleanVersion.exe`` (Single-file, no installation needed)
+- **SHA-256 Checksums:** ``SHA256SUMS.txt``
 - **Donate & Support:** [ko-fi.com/softwarebrotherhood](https://ko-fi.com/softwarebrotherhood)
 "@
 

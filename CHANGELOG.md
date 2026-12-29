@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0] - 2026-12-29
+
+### Added
+- **Low Battery Warning (Minimum Level Alert):** Configurable minimum battery alert (default `20%`, adjustable `10%–40%`) that notifies you when discharging drops to your set floor to prevent deep-discharge wear.
+- **Charge-Reached Notifications (All Laptops):** Optional tray notification when charging reaches your selected limit (e.g., `80%` or `100%` in Travel Mode) on both BIOS hardware-controlled laptops and Smart Alert Mode.
+- **Instant Charger Plug & Unplug Alerts:** Immediate Windows tray notifications when AC power is connected or removed via `SystemEvents.PowerModeChanged`.
+- **Dedicated Battery & Charger Alerts Panel:** Clean toggles and minimum-level slider under **Settings & Advanced** with full persistence in `settings.json`.
+
+### Changed
+- **Cleaner Release Binaries:** Simplified Windows releases to two directly runnable executables — `ChargeHold-Setup-v1.6.0.exe` (Installer) and `ChargeHold-Portable-v1.6.0.exe` (Single-file Portable) — removing the redundant `.zip` archive.
+- **Expanded Custom Limit Floor:** Lowered the custom slider range to `40%–100%` on supported hardware controllers and Smart Alert Mode.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

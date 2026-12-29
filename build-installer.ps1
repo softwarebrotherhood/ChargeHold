@@ -28,10 +28,16 @@ $portableDir = Join-Path $distDir "portable"
 if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
 New-Item -ItemType Directory -Force -Path $installerDir | Out-Null
 New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+Get-ChildItem -Path $installerDir -Filter "ChargeHold-Setup-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path $portableDir -Filter "ChargeHold*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+
+# Resolve app version from ChargeHold.UI.csproj
+$projectPath = Join-Path $scriptDir "src\ChargeHold.UI\ChargeHold.UI.csproj"
+$csprojText = Get-Content $projectPath -Raw
+$appVersion = if ($csprojText -match '<InformationalVersion>([^<]+)</InformationalVersion>') { $Matches[1].Trim() } else { "1.6.0" }
 
 # 1. Publish Self-Contained .NET 9 Single-File Application
-Write-Host "`n[1/3] Publishing Release (win-x64, self-contained)..." -ForegroundColor Yellow
-$projectPath = Join-Path $scriptDir "src\ChargeHold.UI\ChargeHold.UI.csproj"
+Write-Host "`n[1/3] Publishing Release v$appVersion (win-x64, self-contained)..." -ForegroundColor Yellow
 
 dotnet publish $projectPath `
     -c Release `
@@ -49,19 +55,13 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Copy portable binary
-$portableExe = Join-Path $portableDir "ChargeHold.exe"
+# Copy portable binary with clear Portable naming
+$portableExe = Join-Path $portableDir "ChargeHold-Portable-v$appVersion.exe"
 try {
     Copy-Item (Join-Path $publishDir "ChargeHold.UI.exe") -Destination $portableExe -Force
     Write-Host "  -> Portable executable created: $portableExe" -ForegroundColor Green
 } catch {
-    $portableExe = Join-Path $portableDir "ChargeHold-portable.exe"
-    try {
-        Copy-Item (Join-Path $publishDir "ChargeHold.UI.exe") -Destination $portableExe -Force
-        Write-Host "  -> Portable executable created: $portableExe" -ForegroundColor Green
-    } catch {
-        Write-Warning "Could not copy portable exe (file in use by running process)."
-    }
+    Write-Warning "Could not copy portable exe (file in use by running process): $($_.Exception.Message)"
 }
 
 # 2. Locate Inno Setup Compiler

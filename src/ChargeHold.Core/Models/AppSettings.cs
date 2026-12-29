@@ -7,6 +7,10 @@ public class AppSettings
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool EnableNotifications { get; set; } = true;
     public bool EnableAlertSound { get; set; } = true;
+    public bool NotifyLowBattery { get; set; } = true;
+    public int LowBatteryThreshold { get; set; } = 20;
+    public bool NotifyChargeReached { get; set; } = true;
+    public bool NotifyPlugUnplug { get; set; } = true;
     public int SavedThresholdPercentage { get; set; } = 80;
     public int SavedStartThresholdPercentage { get; set; } = 75;
     /// <summary>

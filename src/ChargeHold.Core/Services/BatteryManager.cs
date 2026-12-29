@@ -24,6 +24,7 @@ public class BatteryManager : IDisposable
     public event Action<BatterySnapshot>? SnapshotUpdated;
     public event Action<int, string>? ThresholdChanged;
     public event Action<string>? AlertTriggered;
+    public event Action<BatteryAlertEvent>? AlertEventTriggered;
     public event Action<bool>? TravelModeStateChanged;
 
     public bool IsTravelModeActive
@@ -51,7 +52,11 @@ public class BatteryManager : IDisposable
 
     public BatteryTelemetryService TelemetryService { get; } = new();
 
-    private bool _alertFiredForCurrentCycle = false;
+    private readonly BatteryAlertEvaluator _alertEvaluator = new();
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+
+    public void ResetHighAlertCycle() => _alertEvaluator.ResetHighAlertCycle();
+    public void ResetLowAlertCycle() => _alertEvaluator.ResetLowAlertCycle();
 
     public BatteryManager(AppSettingsService? settingsService = null)
     {
@@ -186,47 +191,58 @@ public class BatteryManager : IDisposable
 
     public async Task<BatterySnapshot> RefreshSnapshotAsync()
     {
-        var snapshot = await ActiveProvider.GetSnapshotAsync();
-        CurrentSnapshot = snapshot;
-        TelemetryService.RecordSnapshot(snapshot);
-        SnapshotUpdated?.Invoke(snapshot);
-
-        // Check for Travel Mode auto-revert upon unplugging AC
-        if (IsTravelModeActive && !snapshot.IsPluggedIn)
+        await _refreshLock.WaitAsync().ConfigureAwait(false);
+        try
         {
-            int restoreTarget = TravelRestoreThreshold;
-            IsTravelModeActive = false;
-            TravelModeStateChanged?.Invoke(false);
-            _ = Task.Run(async () =>
-            {
-                await SetThresholdAsync(restoreTarget, Settings.SavedStartThresholdPercentage, Settings.BatteryTargetIndex);
-                AlertTriggered?.Invoke($"Travel Mode complete: Charger disconnected. Restored {restoreTarget}% battery health limit.");
-            });
-        }
+            var snapshot = await ActiveProvider.GetSnapshotAsync().ConfigureAwait(false);
+            CurrentSnapshot = snapshot;
+            TelemetryService.RecordSnapshot(snapshot);
+            SnapshotUpdated?.Invoke(snapshot);
 
-        // Check for alert conditions in fallback mode (supports dual batteries via target index)
-        if (!IsHardwareControlled && snapshot.IsPluggedIn)
-        {
-            int monitoredPercent = GetMonitoredPercentage(snapshot, Settings.BatteryTargetIndex);
-            if (monitoredPercent >= snapshot.CurrentThresholdPercentage)
+            bool travelModeAutoReverting = IsTravelModeActive && !snapshot.IsPluggedIn;
+
+            // Check for Travel Mode auto-revert upon unplugging AC
+            if (travelModeAutoReverting)
             {
-                if (!_alertFiredForCurrentCycle)
+                int restoreTarget = TravelRestoreThreshold;
+                IsTravelModeActive = false;
+                TravelModeStateChanged?.Invoke(false);
+                _ = Task.Run(async () =>
                 {
-                    _alertFiredForCurrentCycle = true;
-                    AlertTriggered?.Invoke($"Battery reached {monitoredPercent}% (limit: {snapshot.CurrentThresholdPercentage}%). Unplug charger to preserve lifespan.");
-                }
+                    await SetThresholdAsync(restoreTarget, Settings.SavedStartThresholdPercentage, Settings.BatteryTargetIndex);
+                    EmitAlert(new BatteryAlertEvent(
+                        BatteryAlertKind.TravelModeRestored,
+                        "Travel Mode Complete",
+                        $"Charger disconnected at {snapshot.ChargePercentage}%. Restored {restoreTarget}% battery health limit.",
+                        "#10B981",
+                        PlayChime: true));
+                });
             }
-            else if (monitoredPercent < snapshot.CurrentThresholdPercentage - 5)
-            {
-                _alertFiredForCurrentCycle = false;
-            }
-        }
-        else if (!snapshot.IsPluggedIn)
-        {
-            _alertFiredForCurrentCycle = false;
-        }
 
-        return snapshot;
+            // Evaluate plug/unplug, charge-reached, and low-battery alerts
+            var alertEvents = _alertEvaluator.Evaluate(
+                snapshot,
+                Settings,
+                IsHardwareControlled,
+                suppressUnplugAlert: travelModeAutoReverting);
+
+            foreach (var alertEvent in alertEvents)
+            {
+                EmitAlert(alertEvent);
+            }
+
+            return snapshot;
+        }
+        finally
+        {
+            _refreshLock.Release();
+        }
+    }
+
+    private void EmitAlert(BatteryAlertEvent alertEvent)
+    {
+        AlertEventTriggered?.Invoke(alertEvent);
+        AlertTriggered?.Invoke(alertEvent.Message);
     }
 
     public static int GetMonitoredPercentage(BatterySnapshot snapshot, int batteryTargetIndex)
@@ -283,6 +299,7 @@ public class BatteryManager : IDisposable
         bool success = await ActiveProvider.SetThresholdAsync(stopPercentage, startPercentage, batteryIndex).ConfigureAwait(false);
         if (success)
         {
+            _alertEvaluator.ResetHighAlertCycle();
             Settings.SavedThresholdPercentage = stopPercentage;
             if (startPercentage.HasValue)
             {
@@ -312,7 +329,7 @@ public class BatteryManager : IDisposable
         var payload = new
         {
             App = "ChargeHold",
-            Version = "1.5.0",
+            Version = "1.6.0",
             TimestampUtc = DateTime.UtcNow.ToString("O"),
             IsAdministrator = AutoStartService.IsAdministrator(),
             MachineManufacturer,
@@ -352,5 +369,6 @@ public class BatteryManager : IDisposable
         StopMonitoring();
         _cts.Dispose();
         _timer.Dispose();
+        _refreshLock.Dispose();
     }
 }

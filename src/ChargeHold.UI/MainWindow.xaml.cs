@@ -41,6 +41,7 @@ public partial class MainWindow : FluentWindow
         ApplyTheme(vmInit?.CurrentTheme ?? "System");
 
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
         Loaded += OnWindowLoaded;
         StateChanged += OnWindowStateChanged;
 
@@ -94,15 +95,29 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.StatusChange)
+        {
+            Dispatcher.BeginInvoke(async () =>
+            {
+                if (DataContext is ViewModels.MainViewModel vm)
+                {
+                    await vm.HandlePowerModeChangedAsync();
+                }
+            });
+        }
+    }
+
     private void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
         if (DataContext is ViewModels.MainViewModel vm)
         {
             vm.PropertyChanged += (s, args) =>
             {
-                if (args.PropertyName is nameof(vm.BatteryPercentage) or nameof(vm.IsPluggedIn) or nameof(vm.IsCharging) or nameof(vm.SelectedThreshold))
+                if (args.PropertyName is nameof(vm.BatteryPercentage) or nameof(vm.IsPluggedIn) or nameof(vm.IsCharging) or nameof(vm.SelectedThreshold) or nameof(vm.LowBatteryThreshold))
                 {
-                    Dispatcher.Invoke(() => UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold));
+                    Dispatcher.Invoke(() => UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold, vm.LowBatteryThreshold));
                 }
             };
 
@@ -114,7 +129,7 @@ public partial class MainWindow : FluentWindow
                 });
             };
 
-            UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold);
+            UpdateTrayIcon(vm.BatteryPercentage, vm.IsPluggedIn, vm.IsCharging, vm.SelectedThreshold, vm.LowBatteryThreshold);
 
             // Polite support prompt check only when the window is visibly shown (never while hidden in tray)
             if (Visibility == Visibility.Visible)
@@ -150,7 +165,7 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    private void UpdateTrayIcon(int percentage, bool isPluggedIn, bool isCharging, int threshold)
+    private void UpdateTrayIcon(int percentage, bool isPluggedIn, bool isCharging, int threshold, int lowThreshold = 20)
     {
         try
         {
@@ -165,7 +180,7 @@ public partial class MainWindow : FluentWindow
                     ? Color.FromArgb(16, 185, 129) // Held (Emerald)
                     : isCharging
                         ? Color.FromArgb(56, 189, 248) // Charging (Sky Blue)
-                        : percentage <= 20
+                        : percentage <= lowThreshold
                             ? Color.FromArgb(239, 68, 68) // Low (Red)
                             : Color.FromArgb(245, 158, 11); // Discharging (Amber)
 
@@ -257,6 +272,7 @@ public partial class MainWindow : FluentWindow
     private void CleanupAndExit()
     {
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         if (DataContext is ViewModels.MainViewModel vm)
         {
             vm.Dispose();
