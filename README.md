@@ -23,6 +23,35 @@
 
 ---
 
+## Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/screenshots/dashboard-dark.png" alt="ChargeHold Dashboard in Dark Mode showing 80% BIOS Hardware Control, battery health, voltage, and cycle count" width="340" /><br />
+      <sub><strong>Dashboard (Dark Mode)</strong> — 80% BIOS Hold &amp; Presets</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/screenshots/power-graph-dark.png" alt="ChargeHold Travel Mode and live Power and Drain Telemetry graph showing 0.0 W AC passthrough" width="340" /><br />
+      <sub><strong>Travel Mode &amp; Live Power Graph</strong> — AC Passthrough (0.0 W)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/screenshots/battery-alerts-dark.png" alt="ChargeHold Settings showing Start minimized to system tray and configurable 20% Low Battery Warning slider" width="340" /><br />
+      <sub><strong>Startup &amp; Battery Alerts</strong> — Silent Tray &amp; Low Battery Guard</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/screenshots/dashboard-light.png" alt="ChargeHold Dashboard in native Windows 11 Light Mode" width="340" /><br />
+      <sub><strong>Dashboard (Light Mode)</strong> — Native Windows 11 Fluent UI</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
 ## Supported Laptop Brands & Hardware Control
 
 | Laptop Brand | Hardware Interface | Supported Limits | Notes |
