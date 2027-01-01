@@ -1,22 +1,22 @@
 {
   "repository": "softwarebrotherhood/ChargeHold",
-  "updatedAt": "2026-12-31T03:58:10Z",
-  "snapshotDate": "2026-12-30",
-  "totalDownloads": 184,
-  "todayDownloads": 12,
-  "weeklyDownloads": 132,
-  "monthlyDownloads": 168,
+  "updatedAt": "2027-01-01T04:13:00Z",
+  "snapshotDate": "2026-12-31",
+  "totalDownloads": 203,
+  "todayDownloads": 19,
+  "weeklyDownloads": 140,
+  "monthlyDownloads": 187,
   "breakdown": {
-    "installer": 131,
-    "portable": 23,
+    "installer": 141,
+    "portable": 32,
     "zip": 30
   },
   "releases": [
     {
       "tag": "v1.6.0",
-      "downloads": 21,
-      "installer": 12,
-      "portable": 9,
+      "downloads": 40,
+      "installer": 22,
+      "portable": 18,
       "zip": 0
     },
     {
@@ -111,6 +111,12 @@
       "date": "2026-12-30",
       "total": 184,
       "delta": 12,
+      "isBaseline": false
+    },
+    {
+      "date": "2026-12-31",
+      "total": 203,
+      "delta": 19,
       "isBaseline": false
     }
   ]
